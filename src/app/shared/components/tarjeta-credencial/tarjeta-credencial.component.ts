@@ -417,7 +417,9 @@ export class TarjetaCredencialComponent implements AfterViewInit, OnDestroy, OnC
 
   get valorExtra(): string {
     if (this.datos && ('universidad' in this.datos || 'tipo_sociedad' in this.datos)) {
-      let val = this.datos?.universidad || this.datos?.tipo_sociedad || '';
+      let val = this.tipo === 'sociedad'
+        ? (this.datos?.tipo_sociedad || this.datos?.universidad || '')
+        : (this.datos?.universidad || this.datos?.tipo_sociedad || '');
       if (val && String(val).trim() !== '') {
         val = String(val).replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores').trim();
         return val;

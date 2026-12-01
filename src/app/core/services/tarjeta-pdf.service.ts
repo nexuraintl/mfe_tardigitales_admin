@@ -19,6 +19,7 @@ export interface TarjetaPdfData {
   no_documento?: string;
   nit?: string;
   universidad?: string;
+  tipo_sociedad?: string;
   foto?: string;
   hash_sha256?: string;
   token_verificacion?: string;
@@ -210,7 +211,7 @@ export class TarjetaPdfService {
   private async generarQrDataUrl(hash: string): Promise<string> {
     try {
       const host = (typeof window !== 'undefined' && window.location.origin) ? window.location.origin : 'http://local-jcc.nexura.com.co';
-      const urlVerificacion = `${host}/admin/tardigitales/verificar?token=${hash}`;
+      const urlVerificacion = `${host}/user/tardigitales/verificar?token=${hash}`;
       return await QRCode.toDataURL(urlVerificacion, {
         width: 250,
         margin: 1,
@@ -275,8 +276,10 @@ export class TarjetaPdfService {
     const rawDoc = isSociedad ? datos.nit : datos.no_documento;
     const valorDocumento = String(rawDoc || '').replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '').trim() || (isSociedad ? '901482310-5' : '1.053.892.146');
 
-    const labelExtra = isSociedad ? 'Tipo de registro' : 'Institución de Educación Superior';
-    const valorExtra = datos.universidad || (isSociedad ? 'Sociedad de Contadores' : 'Universidad de La Salle');
+    const labelExtra = isSociedad ? 'Tipo de registro' : 'Institución de educación superior';
+    const valorExtra = isSociedad
+      ? (datos.tipo_sociedad || datos.universidad || 'Sociedad de Contadores')
+      : (datos.universidad || 'Universidad de La Salle');
 
     const labelPie2Der = isSociedad ? 'Res. Inscripción' : 'N. Expediente';
     const valorPie2Der = isSociedad ? (datos.resolucion || '0142') : (datos.no_expd || '621948');
