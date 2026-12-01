@@ -427,7 +427,10 @@ export class ModalDetalleTarjetaComponent implements OnChanges, OnDestroy {
         razon_social: this.razonSocialVal !== '-' ? this.razonSocialVal : undefined,
         no_documento: this.documentoContadorVal !== '-' ? this.documentoContadorVal : undefined,
         nit: this.nitVal !== '-' ? this.nitVal : undefined,
-        universidad: this.selectedTarjeta.universidad || (this.isSociedades ? 'Sociedad de Contadores' : 'Universidad de La Salle'),
+        universidad: this.isSociedades
+          ? (this.selectedTarjeta.tipo_sociedad || this.selectedTarjeta.universidad || 'Sociedad de Contadores')
+          : (this.selectedTarjeta.universidad || 'Universidad de La Salle'),
+        tipo_sociedad: this.selectedTarjeta.tipo_sociedad || undefined,
         foto: this.getFoto(this.selectedTarjeta.foto),
         hash_sha256: this.selectedTarjeta.hash_sha256,
         logo_url: this.brandingLogoUrl || 'assets/images/logo-jcc.png',
@@ -545,7 +548,10 @@ export class ModalDetalleTarjetaComponent implements OnChanges, OnDestroy {
       expediente: this.expedienteVal,
       solicitante: this.solicitanteVal,
       documento: this.documentoVal,
-      universidad: this.selectedTarjeta.universidad || (this.isSociedades ? 'Sociedad de Contadores' : 'Universidad de La Salle'),
+      tipo_sociedad: this.selectedTarjeta.tipo_sociedad || undefined,
+      universidad: this.isSociedades
+        ? (this.selectedTarjeta.tipo_sociedad || this.selectedTarjeta.universidad || 'Sociedad de Contadores')
+        : (this.selectedTarjeta.universidad || 'Universidad de La Salle'),
       foto: this.getFoto(this.selectedTarjeta.foto),
       estado: this.estadoVal
     };
