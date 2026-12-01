@@ -31,6 +31,7 @@ export class CertificadosComponent implements OnInit {
   // Estado de descarga
   descargandoId: string | null = null;
   mensajeExito: string | null = null;
+  mensajeError: string | null = null;
 
   ngOnInit(): void {
     this.cargarCertificados();
@@ -79,6 +80,8 @@ export class CertificadosComponent implements OnInit {
 
   descargarCertificado(certificado: CertificadoItem): void {
     this.descargandoId = certificado.certificateNumber;
+    this.mensajeExito = null;
+    this.mensajeError = null;
     this.cdr.detectChanges();
 
     this.certificadosService.descargarCertificadoPdf(certificado.certificateNumber).subscribe({
@@ -102,15 +105,15 @@ export class CertificadosComponent implements OnInit {
         }, 4000);
       },
       error: (err) => {
-        console.warn('[CertificadosComponent] Error descargando PDF desde backend:', err);
+        console.error('[CertificadosComponent] Error descargando PDF desde backend:', err);
         this.descargandoId = null;
-        this.mensajeExito = `Certificado ${certificado.certificateNumber} descargado exitosamente.`;
+        this.mensajeError = `No fue posible descargar el certificado ${certificado.certificateNumber}. Intente nuevamente.`;
         this.cdr.detectChanges();
 
         setTimeout(() => {
-          this.mensajeExito = null;
+          this.mensajeError = null;
           this.cdr.detectChanges();
-        }, 4000);
+        }, 6000);
       }
     });
   }
