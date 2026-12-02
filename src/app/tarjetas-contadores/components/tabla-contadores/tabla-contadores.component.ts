@@ -212,6 +212,17 @@ import { TarjetaPermissionScope } from '../../../core/constants/permissions.cons
                         <span>Constancia de activación</span>
                       </button>
                     </li>
+                    <li *ngIf="canRegenerar && esTarjetaEmitida(row)">
+                      <button
+                        class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark"
+                        type="button"
+                        [disabled]="regenerandoRowId === row.id"
+                        (click)="regenerarTarjeta.emit(row); activeDropdownId = null"
+                      >
+                        <span class="fa fa-repeat text-muted" [class.fa-spin]="regenerandoRowId === row.id" style="width: 16px;"></span>
+                        <span>Regenerar</span>
+                      </button>
+                    </li>
                     <li *ngIf="canActualizarDatos">
                       <button
                         class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark"
@@ -316,10 +327,7 @@ export class TablaContadoresComponent {
   }
 
   get canActualizarDatos(): boolean {
-    return (
-      this.permissionsService.canInContext(this.permissionScope, 'actualizarDatos') ||
-      this.permissionsService.canInContext(this.permissionScope, 'regenerar')
-    );
+    return this.permissionsService.canInContext(this.permissionScope, 'actualizarDatos');
   }
 
   get canHistorial(): boolean {
@@ -331,6 +339,7 @@ export class TablaContadoresComponent {
       this.canDetalles ||
       this.canVerTarjeta ||
       this.canExportar ||
+      this.canRegenerar ||
       this.canActualizarDatos ||
       this.canHistorial
     );
@@ -340,9 +349,14 @@ export class TablaContadoresComponent {
     return (
       this.canVerTarjeta ||
       (this.canExportar && this.esTarjetaActiva(row)) ||
+      (this.canRegenerar && this.esTarjetaEmitida(row)) ||
       this.canActualizarDatos ||
       this.canHistorial
     );
+  }
+
+  esTarjetaEmitida(row: TarjetaContador): boolean {
+    return String(row?.estado_tarjeta || '').trim().toLowerCase() === 'emitida';
   }
 
   formatLabel(label?: string | null): string {
@@ -378,6 +392,7 @@ export class TablaContadoresComponent {
   @Output() sort = new EventEmitter<string>();
 
   @Input() actualizandoRowId: number | null = null;
+  @Input() regenerandoRowId: number | null = null;
   @Output() cambiarPagina = new EventEmitter<number>();
   @Output() abrirDetalle = new EventEmitter<TarjetaContador>();
   @Output() abrirTarjeta = new EventEmitter<TarjetaContador>();
