@@ -132,7 +132,7 @@ export class CrearNotificacionComponent {
     }
   }
 
-  // Helper para dar formato de fecha JCC (AAAA-MM-DD hh:mm a. m. / p. m.)
+  // Helper para dar formato de fecha 24h compatible con el MS (AAAA-MM-DD HH:mm)
   formatDateTime(dateStr: string, timeStr: string): string {
     const today = new Date();
     let year = today.getFullYear();
@@ -154,11 +154,7 @@ export class CrearNotificacionComponent {
       min = parseInt(parts[1], 10);
     }
 
-    const period = hour >= 12 ? 'p. m.' : 'a. m.';
-    const h12 = hour % 12 === 0 ? 12 : hour % 12;
-    const minStr = String(min).padStart(2, '0');
-
-    return `${year}-${month}-${day} ${String(h12).padStart(2, '0')}:${minStr} ${period}`;
+    return `${year}-${month}-${day} ${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
   }
 
   guardarConfiguracion(): void {
@@ -255,19 +251,28 @@ export class CrearNotificacionComponent {
         hora_inicio: this.startTime,
         hora_fin: this.endTime,
         max_diario: this.maxDaily,
-        recurrencia: this.recurrence,
-        respetar_rango: this.respectRange
+        recurrencia: this.sendMode === 'now' ? 'No repetir' : this.recurrence,
+        respetar_rango: this.sendMode === 'now' ? false : this.respectRange
       };
 
       return this.http.post(`${API_BASE}/notificaciones/create?client_id=${this.clientId}`, payload);
     });
 
     forkJoin(requests).subscribe({
-      next: () => {
+      next: (responses: any[]) => {
         this.loading = false;
-        this.successMsg = 'Notificación configurada exitosamente. Redirigiendo al historial...';
+        const anyFailed = responses.some(r => r?.data?.estado === 'Fallida');
+        const customMessage = responses.find(r => r?.message && r.message !== 'Notificación registrada exitosamente.')?.message;
+
+        const finalMsg = anyFailed
+          ? 'La notificación se registró, pero el envío Push presentó un fallo. Revise el historial.'
+          : (customMessage || (this.sendMode === 'now'
+            ? 'Notificación enviada exitosamente.'
+            : 'Notificación programada exitosamente.'));
+
+        this.successMsg = `${finalMsg} Redirigiendo al historial...`;
         setTimeout(() => {
-          this.router.navigate(['/historial'], { state: { successMsg: 'Notificación configurada exitosamente.' } });
+          this.router.navigate(['/historial'], { state: { successMsg: finalMsg } });
         }, 1200);
       },
       error: (err) => {
