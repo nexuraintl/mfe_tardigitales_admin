@@ -121,6 +121,7 @@ export class TarjetasContadoresComponent implements OnInit {
   auditoriaActualizarDatos: AuditoriaActualizacionDatos | null = null;
   errorActualizarDatosMsg: string = '';
   actualizandoRowId: number | null = null;
+  regenerandoRowId: number | null = null;
 
   // Semilla QR para simular matriz dinámica
   qrSeed: number = 0.5;
@@ -1023,7 +1024,41 @@ export class TarjetasContadoresComponent implements OnInit {
   }
 
   regenerarTarjeta(t: TarjetaContador): void {
-    this.abrirModalActualizarDatos(t);
+    if (!t || this.regenerandoRowId === t.id) return;
+    if (String(t.estado_tarjeta || '').trim().toLowerCase() !== 'emitida') return;
+
+    this.regenerandoRowId = t.id;
+    this.currentError = null;
+    this.mensajeExito = '';
+    this.cdr.detectChanges();
+
+    const url = `${API_BASE}/tarjetas/${t.id}/regenerar?tipo_tarjeta=contadores&client_id=${this.clientId}`;
+    this.http.post<any>(url, {}).subscribe({
+      next: (res) => {
+        this.regenerandoRowId = null;
+        if (res?.data) {
+          const item = res.data;
+          const idx = this.tarjetas.findIndex(r => r.id === t.id);
+          if (idx !== -1) {
+            this.tarjetas[idx] = {
+              ...this.tarjetas[idx],
+              fecha_emision: item.fecha_emision ?? this.tarjetas[idx].fecha_emision,
+              version_firma: Number(item.version_firma || this.tarjetas[idx].version_firma || 1),
+              hash_sha256: item.hash_sha256 ?? this.tarjetas[idx].hash_sha256,
+              estado_tarjeta: item.estado_tarjeta ?? this.tarjetas[idx].estado_tarjeta
+            };
+            this.tarjetas = [...this.tarjetas];
+          }
+        }
+        this.mensajeExito = res?.message || 'Credencial regenerada correctamente y correo de activación enviado.';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.regenerandoRowId = null;
+        this.currentError = this.errorHandler.parseError(err, 'MS_3831_TARJETAS_REGENERAR', url);
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   abrirModalActualizarDatos(t: TarjetaContador): void {

@@ -9,7 +9,8 @@
   [pagesArray]="pagesArray" [recordRangeStart]="recordRangeStart" [recordRangeEnd]="recordRangeEnd"
   [sortColumn]="sortColumn" [sortDirection]="sortDirection" (sort)="ordenarPorColumna($event)"
   (cambiarPagina)="cambiarPagina($event)" (abrirDetalle)="abrirDetalle($event)" (abrirTarjeta)="abrirTarjeta($event)"
-  (obtenerConstanciaActivacion)="descargarConstanciaActivacion($event)" (regenerarTarjeta)="regenerarTarjeta($event)"
+  (obtenerConstanciaActivacion)="descargarConstanciaActivacion($event)"
+  [regenerandoRowId]="regenerandoRowId" (regenerarTarjeta)="regenerarTarjeta($event)"
   [actualizandoRowId]="actualizandoRowId" (actualizarDatosPersonales)="abrirModalActualizarDatos($event)"
   (abrirHistorial)="abrirHistorial($event)" (resetColumns)="resetColumns()"
   (toggleColumnChange)="saveColumnsPreference()"></app-tabla-sociedades>
