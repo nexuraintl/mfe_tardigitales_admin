@@ -978,12 +978,17 @@ export class TarjetasSociedadesComponent implements OnInit {
   }
 
   private aplicarSociedadConsultada(item: any, identification: string): void {
-    const razonSocial = item.razon_social || item.solicitante || "Sociedad de Contadores";
+    const razonSocial = item.razon_social || item.solicitante || '';
     const docNum = item.nit || item.documento || identification;
 
     const localTarjeta = this.tarjetas.find(t =>
       (t.nit || '').replace(/\D/g, '') === String(docNum).replace(/\D/g, '')
     );
+
+    const matriculaVal = item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : '');
+    const tipoSociedadVal = item.tipo_sociedad
+      ? String(item.tipo_sociedad).replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores')
+      : '';
 
     this.datosConsulta = {
       ...item,
@@ -991,19 +996,19 @@ export class TarjetasSociedadesComponent implements OnInit {
       razon_social: razonSocial,
       documento: String(docNum),
       nit: String(docNum),
-      matricula: item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : `REG-${docNum}`),
-      inscripcion: item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : `REG-${docNum}`),
-      no_tarjeta: item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : `REG-${docNum}`),
-      expediente: item.no_expd ?? item.expediente ?? 0,
-      no_expd: item.no_expd ?? item.expediente ?? 0,
+      matricula: matriculaVal,
+      inscripcion: matriculaVal,
+      no_tarjeta: matriculaVal,
+      expediente: item.no_expd ?? item.expediente ?? '',
+      no_expd: item.no_expd ?? item.expediente ?? '',
       correo: localTarjeta?.correo || item.correo || '',
-      representante: item.representante_legal || "Representante Legal Autorizado",
-      estado: item.estado_sociedad || item.estado || "ACTIVO",
-      seccional: item.seccional || "",
-      resolucion: item.resolucion || "",
-      fecha_resolucion: item.fecha_resolucion || "",
-      tipo_sociedad: (item.tipo_sociedad || "Sociedad de Contadores").replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores'),
-      universidad: (item.tipo_sociedad || "Sociedad de Contadores").replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores'),
+      representante: item.representante_legal || '',
+      estado: item.estado_sociedad || item.estado || '',
+      seccional: item.seccional || '',
+      resolucion: item.resolucion || '',
+      fecha_resolucion: item.fecha_resolucion || localTarjeta?.fecha_resolucion || '',
+      tipo_sociedad: tipoSociedadVal,
+      universidad: tipoSociedadVal,
       foto: item.foto || item.pdf || localTarjeta?.foto || null,
       existe: !!localTarjeta || !!item.id
     };

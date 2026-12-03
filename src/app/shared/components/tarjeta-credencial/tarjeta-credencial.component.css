@@ -218,7 +218,7 @@
    ======================================================== */
 .tarjeta--impresion {
   background: #ffffff !important;
-  color: #0f172a !important;
+  color: #0f172a;
   border: 1px solid #cbd5e1;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
 }
@@ -228,15 +228,7 @@
 }
 
 .tarjeta--impresion .etiqueta {
-  color: #334155 !important;
   opacity: 0.85;
-}
-
-.tarjeta--impresion .v-b3-bold,
-.tarjeta--impresion .v-b4-bold,
-.tarjeta--impresion .v-b4-medium,
-.tarjeta--impresion .v-h4 {
-  color: #0f172a !important;
 }
 
 .tarjeta--impresion .numero__copiar {

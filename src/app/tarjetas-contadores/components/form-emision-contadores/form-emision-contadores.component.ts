@@ -200,15 +200,15 @@ export class FormEmisionContadoresComponent {
   get credencialDatos(): CredencialDatos {
     if (!this.datosConsulta) return {};
     return {
-      matricula: this.datosConsulta.matricula,
-      fecha_resolucion: this.datosConsulta.fecha_resolucion || '15 - Sep - 2026',
-      resolucion: this.datosConsulta.resolucion || '0001',
-      expediente: this.datosConsulta.expediente || 'Pendiente',
-      solicitante: this.datosConsulta.solicitante,
-      documento: this.datosConsulta.documento,
-      universidad: this.datosConsulta.universidad || 'Universidad Nacional de Colombia',
+      matricula: this.datosConsulta.matricula || '',
+      fecha_resolucion: this.datosConsulta.fecha_resolucion || '',
+      resolucion: this.datosConsulta.resolucion || '',
+      expediente: this.datosConsulta.expediente || '',
+      solicitante: this.datosConsulta.solicitante || '',
+      documento: this.datosConsulta.documento || '',
+      universidad: this.datosConsulta.universidad || '',
       foto: this.getFotoUrlFn ? this.getFotoUrlFn(this.datosConsulta.foto) : this.datosConsulta.foto,
-      estado: 'Emitida'
+      estado: this.datosConsulta.estado || ''
     };
   }
 
