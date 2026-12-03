@@ -137,10 +137,9 @@ export class TarjetaCredencialComponent implements AfterViewInit, OnDestroy, OnC
   }
 
   get fotoUrl(): string {
-    if (this.datos?.foto) return this.datos.foto;
-    return this.tipo === 'sociedad'
-      ? 'assets/tarjeta/logos/sociedad_logo_ejemplo.png'
-      : 'assets/tarjeta/logos/contador_foto_ejemplo.jpg';
+    const foto = (this.datos?.foto || '').trim();
+    if (foto) return foto;
+    return 'assets/images/default-avatar.svg';
   }
 
   get degradadoFondo(): string {

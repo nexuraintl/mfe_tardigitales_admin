@@ -284,7 +284,7 @@ export class TarjetaPdfService {
     const labelPie2Der = isSociedad ? 'Res. Inscripción' : 'N. Expediente';
     const valorPie2Der = isSociedad ? (datos.resolucion || '0142') : (datos.no_expd || '621948');
 
-    const fotoSrc = datos.foto || (isSociedad ? 'assets/images/card-logo-sociedades.png' : 'assets/images/default-avatar.svg');
+    const fotoSrc = datos.foto || 'assets/images/default-avatar.svg';
     // Logo oficial institucional para impresión
     const logoSrc = datos.logo_impresion_url || datos.logo_url || 'assets/images/logo_impresion_jcc.png';
     // Patrón de fondo para impresión (marca de agua/trama sutil)
