@@ -86,13 +86,39 @@
               (change)="onFirmaSelected($event)" />
             <nx-field-error [error]="errorFirma"></nx-field-error>
           </div>
+
+          <!-- Campo: Código del certificado de firma -->
+          <div class="branding-field full mb-3">
+            <label for="brandingCodigoCertificado" class="form-label fw-semibold text-secondary small mb-1">
+              Código del certificado de firma <span class="text-secondary">*</span>
+            </label>
+
+            <div *ngIf="codigoCertificadoActualMasked" class="small text-secondary mb-2">
+              Código actual (v{{ selectedVersionNumber || 1 }}):
+              <code class="text-dark fw-semibold ms-1">{{ codigoCertificadoActualMasked }}</code>
+            </div>
+
+            <div class="input-group input-group-sm">
+              <input [type]="mostrarNuevoCodigo ? 'text' : 'password'" id="brandingCodigoCertificado"
+                class="form-control form-control-sm" [class.is-invalid]="!!errorCodigoCertificado"
+                [placeholder]="codigoCertificadoActualMasked ? 'Escriba un nuevo código para registrarlo en una nueva versión' : 'Ingrese el código del certificado de firma'"
+                maxlength="255" autocomplete="new-password" [ngModel]="nuevoCodigoCertificado"
+                (ngModelChange)="onCodigoCertificadoChange($event)" />
+              <button type="button" class="btn btn-outline-secondary"
+                [title]="mostrarNuevoCodigo ? 'Ocultar código' : 'Mostrar código'"
+                (click)="mostrarNuevoCodigo = !mostrarNuevoCodigo">
+                <span class="fa" [ngClass]="mostrarNuevoCodigo ? 'fa-eye-slash' : 'fa-eye'"></span>
+              </button>
+            </div>
+            <nx-field-error [error]="errorCodigoCertificado"></nx-field-error>
+          </div>
         </div>
       </div>
 
       <div *nxHasPermission="'brandFirmaGuardar'" class="card-footer bg-light border-top p-3 text-end">
         <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-semibold"
           [disabled]="saving || !hasFormChanges"
-          [title]="!hasFormChanges ? 'Modifique al menos un parámetro (nombre, cargo o firma del director) para poder guardar una nueva versión' : ''"
+          [title]="!hasFormChanges ? 'Modifique al menos un parámetro (nombre, cargo, firma o código del certificado) para poder guardar una nueva versión' : ''"
           (click)="guardarNuevaVersion()">
           <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
           <span class="fa fa-save me-1" *ngIf="!saving"></span>
@@ -139,6 +165,9 @@
                 style="font-size: 11px; max-width: 240px;">
                 {{ item.nombre_director }}
               </small>
+              <small class="text-muted d-block mt-1" *ngIf="item.codigo_certificado_firma">
+                Certificado: <code>{{ item.codigo_certificado_firma }}</code>
+              </small>
               <div *ngIf="item.observacion"
                 class="mt-2 py-1 px-2 bg-light border-start border-3 border-primary rounded-end text-secondary text-break"
                 style="font-size: 11.5px; line-height: 1.4; margin-top: 8px !important;">
@@ -150,7 +179,7 @@
               <span class="badge bg-success-subtle text-success border border-success border-opacity-25 px-2 py-1"
                 *ngIf="item.publicado">Publicada</span>
               <ng-container *nxHasPermission="'brandFirmaPublicar'">
-                <button *ngIf="!item.publicado" type="button"
+                <button *ngIf="canPublishVersion(item)" type="button"
                   [class]="item.version === selectedVersionNumber ? 'btn btn-primary btn-sm px-3 py-1.5 fw-bold shadow-sm' : 'btn btn-outline-primary btn-sm px-3 py-1'"
                   style="font-size: 12px;" (click)="abrirModalPublicar(item, $event)" [disabled]="publishing">
                   <span *ngIf="publishing && item.version === versionBeingPublished"
