@@ -420,16 +420,16 @@ export class ModalDetalleTarjetaComponent implements OnChanges, OnDestroy {
         tipo: this.isSociedades ? 'sociedad' : 'contador',
         no_tarjeta: this.tarjetaProfesionalVal !== '-' ? this.tarjetaProfesionalVal : undefined,
         inscripcion: this.numeroInscripcionVal !== '-' ? this.numeroInscripcionVal : undefined,
-        fecha_resolucion: this.selectedTarjeta.fecha_resolucion || '06 - Feb - 2026',
-        resolucion: this.selectedTarjeta.resolucion || '289',
+        fecha_resolucion: this.selectedTarjeta.fecha_resolucion || undefined,
+        resolucion: this.selectedTarjeta.resolucion || undefined,
         no_expd: this.selectedTarjeta.no_expd,
         nombre_completo: this.nombreCompletoVal !== '-' ? this.nombreCompletoVal : undefined,
         razon_social: this.razonSocialVal !== '-' ? this.razonSocialVal : undefined,
         no_documento: this.documentoContadorVal !== '-' ? this.documentoContadorVal : undefined,
         nit: this.nitVal !== '-' ? this.nitVal : undefined,
         universidad: this.isSociedades
-          ? (this.selectedTarjeta.tipo_sociedad || this.selectedTarjeta.universidad || 'Sociedad de Contadores')
-          : (this.selectedTarjeta.universidad || 'Universidad de La Salle'),
+          ? (this.selectedTarjeta.tipo_sociedad || this.selectedTarjeta.universidad || undefined)
+          : (this.selectedTarjeta.universidad || undefined),
         tipo_sociedad: this.selectedTarjeta.tipo_sociedad || undefined,
         foto: this.getFoto(this.selectedTarjeta.foto),
         hash_sha256: this.selectedTarjeta.hash_sha256,
@@ -543,15 +543,15 @@ export class ModalDetalleTarjetaComponent implements OnChanges, OnDestroy {
     if (!this.selectedTarjeta) return {};
     return {
       matricula: String(this.matriculaVal),
-      fecha_resolucion: this.selectedTarjeta.fecha_resolucion || '15 - Sep - 2026',
-      resolucion: this.selectedTarjeta.resolucion || '0001',
+      fecha_resolucion: this.selectedTarjeta.fecha_resolucion || '',
+      resolucion: this.selectedTarjeta.resolucion || '',
       expediente: this.expedienteVal,
       solicitante: this.solicitanteVal,
       documento: this.documentoVal,
       tipo_sociedad: this.selectedTarjeta.tipo_sociedad || undefined,
       universidad: this.isSociedades
-        ? (this.selectedTarjeta.tipo_sociedad || this.selectedTarjeta.universidad || 'Sociedad de Contadores')
-        : (this.selectedTarjeta.universidad || 'Universidad de La Salle'),
+        ? (this.selectedTarjeta.tipo_sociedad || this.selectedTarjeta.universidad || '')
+        : (this.selectedTarjeta.universidad || ''),
       foto: this.getFoto(this.selectedTarjeta.foto),
       estado: this.estadoVal
     };

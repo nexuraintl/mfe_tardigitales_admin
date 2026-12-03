@@ -259,30 +259,36 @@ export class TarjetaPdfService {
 
     const isSociedad = datos.tipo === 'sociedad';
 
-    // Mapeo unificado y exacto a TarjetaCredencialComponent
+    // Mapeo unificado y exacto a TarjetaCredencialComponent (sin datos ficticios)
+    const sinDato = 'No registra';
+    const limpiar = (v: unknown): string => {
+      const s = String(v ?? '').trim();
+      return s && s !== '-' ? s : '';
+    };
+
     const labelRegistro = isSociedad ? 'Número de Registro' : 'Tarjeta profesional';
-    const valorRegistro = isSociedad ? (datos.inscripcion || '5892') : (datos.no_tarjeta || '492031-T');
+    const valorRegistro = limpiar(isSociedad ? datos.inscripcion : datos.no_tarjeta) || sinDato;
 
     const labelFecha = 'Fecha Res. Inscripción';
-    const valorFecha = datos.fecha_resolucion || (isSociedad ? '12 - Mar - 2025' : '06 - Feb - 2026');
+    const valorFecha = limpiar(datos.fecha_resolucion) || sinDato;
 
     const labelMedio3 = isSociedad ? 'Número de Expediente' : 'Resolución Inscripción';
-    const valorMedio3 = isSociedad ? (datos.no_expd || '621948') : (datos.resolucion || '289');
+    const valorMedio3 = limpiar(isSociedad ? datos.no_expd : datos.resolucion) || sinDato;
 
     const labelTitular = isSociedad ? 'Razón social' : 'Nombre';
-    const valorTitular = isSociedad ? (datos.razon_social || 'Sociedad de Contadores') : (datos.nombre_completo || 'Andrés Felipe Torres Cárdenas');
+    const valorTitular = limpiar(isSociedad ? datos.razon_social : datos.nombre_completo) || sinDato;
 
     const labelDocumento = isSociedad ? 'NIT' : 'Cédula de ciudadanía';
     const rawDoc = isSociedad ? datos.nit : datos.no_documento;
-    const valorDocumento = String(rawDoc || '').replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '').trim() || (isSociedad ? '901482310-5' : '1.053.892.146');
+    const valorDocumento = limpiar(String(rawDoc || '').replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '')) || sinDato;
 
     const labelExtra = isSociedad ? 'Tipo de registro' : 'Institución de educación superior';
-    const valorExtra = isSociedad
-      ? (datos.tipo_sociedad || datos.universidad || 'Sociedad de Contadores')
-      : (datos.universidad || 'Universidad de La Salle');
+    const valorExtra = limpiar(
+      isSociedad ? (datos.tipo_sociedad || datos.universidad) : datos.universidad
+    ) || sinDato;
 
     const labelPie2Der = isSociedad ? 'Res. Inscripción' : 'N. Expediente';
-    const valorPie2Der = isSociedad ? (datos.resolucion || '0142') : (datos.no_expd || '621948');
+    const valorPie2Der = limpiar(isSociedad ? datos.resolucion : datos.no_expd) || sinDato;
 
     const fotoSrc = datos.foto || 'assets/images/default-avatar.svg';
     // Logo oficial institucional para impresión
