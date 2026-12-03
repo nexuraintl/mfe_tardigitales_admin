@@ -180,6 +180,15 @@ export class BrandingComponent implements OnInit, OnDestroy {
 
   historyVersions: BrandingHistoryItem[] = [];
 
+  get latestVersionNumber(): number | null {
+    if (!this.historyVersions.length) return null;
+    return Math.max(...this.historyVersions.map((v) => v.version));
+  }
+
+  canPublishVersion(item: BrandingHistoryItem): boolean {
+    return !item.published && this.latestVersionNumber !== null && item.version === this.latestVersionNumber;
+  }
+
   ngOnInit(): void {
     this.currentUrl = this.router.url;
     this.detectModule();
@@ -807,6 +816,9 @@ export class BrandingComponent implements OnInit, OnDestroy {
   abrirModalPublicar(item: BrandingHistoryItem, event?: Event): void {
     if (event) {
       event.stopPropagation();
+    }
+    if (!this.canPublishVersion(item)) {
+      return;
     }
     this.seleccionarVersionHistorial(item);
     this.versionToPublish = item.version;
