@@ -14,6 +14,7 @@ export interface InstitucionalHistoryItem {
   nombre_director: string;
   cargo_director: string;
   firma_director?: string;
+  codigo_certificado_firma?: string | null;
   publicado: boolean;
   observacion?: string | null;
   created_at_formatted?: string;
@@ -44,6 +45,7 @@ export class BrandingInstitucionalComponent implements OnInit {
   errorNombreDirector: string = '';
   errorCargoDirector: string = '';
   errorFirma: string = '';
+  errorCodigoCertificado: string = '';
 
   publishedVersion: number | null = null;
   publishedObservacion: string = '';
@@ -64,6 +66,10 @@ export class BrandingInstitucionalComponent implements OnInit {
   firmaPreviewUrl: string | null = null;
   firmaSourceText: string = '';
 
+  codigoCertificadoActualMasked: string | null = null;
+  nuevoCodigoCertificado: string = '';
+  mostrarNuevoCodigo: boolean = false;
+
   selectedVersionBase: {
     nombre_director: string;
     cargo_director: string;
@@ -72,8 +78,18 @@ export class BrandingInstitucionalComponent implements OnInit {
 
   historyVersions: InstitucionalHistoryItem[] = [];
 
+  get latestVersionNumber(): number | null {
+    if (!this.historyVersions.length) return null;
+    return Math.max(...this.historyVersions.map((v) => v.version));
+  }
+
+  canPublishVersion(item: InstitucionalHistoryItem): boolean {
+    return !item.publicado && this.latestVersionNumber !== null && item.version === this.latestVersionNumber;
+  }
+
   get hasFormChanges(): boolean {
     if (this.firmaFile !== null) return true;
+    if ((this.nuevoCodigoCertificado || '').trim().length > 0) return true;
     if (!this.selectedVersionBase) return true;
 
     const nombreChanged = (this.nombreDirector || '').trim().toLowerCase() !== (this.selectedVersionBase.nombre_director || '').trim().toLowerCase();
@@ -106,6 +122,8 @@ export class BrandingInstitucionalComponent implements OnInit {
             this.cargoDirector = data.cargo_director || 'DIRECTOR GENERAL';
             this.firmaPreviewUrl = data.firma_director || null;
             this.firmaSourceText = this.firmaPreviewUrl ? `Versión v${this.publishedVersion}` : '';
+            this.codigoCertificadoActualMasked = data.codigo_certificado_firma || null;
+            this.nuevoCodigoCertificado = '';
 
             this.selectedVersionBase = {
               nombre_director: this.nombreDirector,
@@ -144,6 +162,7 @@ export class BrandingInstitucionalComponent implements OnInit {
                 nombre_director: item.nombre_director || '',
                 cargo_director: item.cargo_director || 'DIRECTOR GENERAL',
                 firma_director: item.firma_director,
+                codigo_certificado_firma: item.codigo_certificado_firma || null,
                 publicado: isItemPublished,
                 observacion: item.observacion || null,
                 created_at_formatted: item.created_at_formatted || 'Recientemente'
@@ -202,6 +221,15 @@ export class BrandingInstitucionalComponent implements OnInit {
     }
   }
 
+  onCodigoCertificadoChange(val: string): void {
+    this.nuevoCodigoCertificado = val;
+    if (val && val.length > 255) {
+      this.errorCodigoCertificado = 'El código del certificado de firma no debe superar los 255 caracteres.';
+    } else if (this.errorCodigoCertificado && (val && val.trim() || this.codigoCertificadoActualMasked)) {
+      this.errorCodigoCertificado = '';
+    }
+  }
+
   onFirmaSelected(event: any): void {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -245,6 +273,7 @@ export class BrandingInstitucionalComponent implements OnInit {
     this.errorNombreDirector = '';
     this.errorCargoDirector = '';
     this.errorFirma = '';
+    this.errorCodigoCertificado = '';
     this.selectedVersionNumber = v.version;
     this.selectedVersionObservacion = v.observacion || '';
     this.nombreDirector = v.nombre_director;
@@ -253,6 +282,9 @@ export class BrandingInstitucionalComponent implements OnInit {
     this.firmaFile = null;
     this.firmaPreviewUrl = v.firma_director || null;
     this.firmaSourceText = v.firma_director ? `Versión v${v.version}` : '';
+    this.codigoCertificadoActualMasked = v.codigo_certificado_firma || null;
+    this.nuevoCodigoCertificado = '';
+    this.mostrarNuevoCodigo = false;
 
     this.selectedVersionBase = {
       nombre_director: this.nombreDirector,
@@ -269,6 +301,7 @@ export class BrandingInstitucionalComponent implements OnInit {
     this.errorNombreDirector = '';
     this.errorCargoDirector = '';
     this.errorFirma = '';
+    this.errorCodigoCertificado = '';
 
     let hasErrors = false;
 
@@ -293,6 +326,15 @@ export class BrandingInstitucionalComponent implements OnInit {
       hasErrors = true;
     }
 
+    const nuevoCodigo = (this.nuevoCodigoCertificado || '').trim();
+    if (!nuevoCodigo && !this.codigoCertificadoActualMasked) {
+      this.errorCodigoCertificado = 'El código del certificado de firma es obligatorio.';
+      hasErrors = true;
+    } else if (nuevoCodigo.length > 255) {
+      this.errorCodigoCertificado = 'El código del certificado de firma no debe superar los 255 caracteres.';
+      hasErrors = true;
+    }
+
     if (hasErrors) {
       setTimeout(() => {
         const firstInvalid = document.querySelector('.is-invalid, nx-field-error') as HTMLElement;
@@ -307,7 +349,7 @@ export class BrandingInstitucionalComponent implements OnInit {
       this.currentError = {
         code: 'MS-3803',
         title: 'Sin cambios detectados',
-        message: 'No se han detectado modificaciones en el nombre, cargo o firma del director con respecto a la versión seleccionada.',
+        message: 'No se han detectado modificaciones en el nombre, cargo, firma o código del certificado con respecto a la versión seleccionada.',
         httpStatus: 400,
         timestamp: new Date()
       };
@@ -321,13 +363,18 @@ export class BrandingInstitucionalComponent implements OnInit {
       : 1;
 
 
-    const payload = {
+    const payload: Record<string, any> = {
       nombre_director: this.nombreDirector.trim(),
       cargo_director: this.cargoDirector.trim(),
       firma_director: this.firmaPreviewUrl,
+      version_base: this.selectedVersionNumber,
       publicado: false,
       usuario_creacion_id: 141
     };
+
+    if (nuevoCodigo) {
+      payload['codigo_certificado_firma'] = nuevoCodigo;
+    }
 
     this.http
       .post<any>(`${API_BASE}/tarjetas/branding-credentials/institucional/create?client_id=${this.clientId}`, payload)
@@ -335,6 +382,8 @@ export class BrandingInstitucionalComponent implements OnInit {
         next: () => {
           this.saving = false;
           this.firmaFile = null;
+          this.nuevoCodigoCertificado = '';
+          this.mostrarNuevoCodigo = false;
           this.mensajeExito = `Versión v${nextVersion} guardada correctamente. Aún no está publicada.`;
           this.cargarHistorial(nextVersion);
           this.cdr.detectChanges();
@@ -355,6 +404,9 @@ export class BrandingInstitucionalComponent implements OnInit {
   abrirModalPublicar(item: InstitucionalHistoryItem, event?: Event): void {
     if (event) {
       event.stopPropagation();
+    }
+    if (!this.canPublishVersion(item)) {
+      return;
     }
     this.seleccionarVersionHistorial(item);
     this.versionToPublish = item.version;
