@@ -3,7 +3,7 @@
  */
 
 export const DEFAULT_AVATAR_PATH = 'assets/images/default-avatar.svg';
-export const PHOTO_CARD_PATH = 'assets/images/photo_card.jpg';
+export const PHOTO_CARD_PATH = DEFAULT_AVATAR_PATH;
 
 export const ASSET_PATHS = {
   defaultAvatar: DEFAULT_AVATAR_PATH,
