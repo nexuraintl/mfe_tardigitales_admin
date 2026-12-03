@@ -217,12 +217,12 @@ export class FormEmisionSociedadesComponent {
     const d = this.datosConsulta;
     const razonSocial = d.razon_social || d.solicitante || '';
     const nit = d.nit || d.documento || '';
-    const matricula = d.inscripcion || d.matricula || (d.no_tarjeta ? String(d.no_tarjeta) : 'Pendiente');
+    const matricula = d.inscripcion || d.matricula || (d.no_tarjeta ? String(d.no_tarjeta) : '');
     const expediente = (d.expediente !== undefined && d.expediente !== null && d.expediente !== 0) ? d.expediente : (d.no_expd ?? '');
     const resolucion = d.resolucion || '';
     const fechaRes = d.fecha_resolucion || '';
-    let tipoSoc = d.tipo_sociedad || d.universidad || 'Sociedad de Contadores';
-    if (typeof tipoSoc === 'string') {
+    let tipoSoc = d.tipo_sociedad || d.universidad || '';
+    if (typeof tipoSoc === 'string' && tipoSoc) {
       tipoSoc = tipoSoc.replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores');
     }
 
@@ -235,7 +235,7 @@ export class FormEmisionSociedadesComponent {
       documento: nit,
       universidad: tipoSoc,
       foto: this.getFotoUrlFn ? this.getFotoUrlFn(d.foto) : d.foto,
-      estado: d.estado || 'Emitida'
+      estado: d.estado || ''
     };
   }
 

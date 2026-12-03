@@ -939,15 +939,16 @@ export class TarjetasContadoresComponent implements OnInit {
             );
 
             this.datosConsulta = {
-              solicitante: nombres || "Contador Público",
+              solicitante: nombres || '',
               documento: String(docNum),
-              matricula: item.no_tarjeta ?? `TP-${docNum}`,
-              expediente: item.no_expd ?? 0,
+              matricula: item.no_tarjeta ?? '',
+              expediente: item.no_expd ?? '',
               correo: localTarjeta?.correo ?? item.correo ?? '',
               universidad: item.universidad ?? '',
-              estado: item.estado_contador ?? item.estado_registro ?? "ACTIVO",
-              seccional: item.seccional ?? "",
-              resolucion: item.resolucion ?? "",
+              estado: item.estado_contador ?? item.estado_registro ?? '',
+              seccional: item.seccional ?? '',
+              resolucion: item.resolucion ?? '',
+              fecha_resolucion: item.fecha_resolucion ?? localTarjeta?.fecha_resolucion ?? '',
               foto: item.foto ?? item.pdf ?? localTarjeta?.foto ?? null,
               existe: !!localTarjeta
             };

@@ -124,6 +124,13 @@ export class TarjetaCredencialComponent implements AfterViewInit, OnDestroy, OnC
     return this.modo === 'impresion';
   }
 
+  get colorTexto(): string {
+    if (this.isImpresion) {
+      return this.branding?.color_letra_impresion || '#0f172a';
+    }
+    return this.branding?.color_letra || '#ffffff';
+  }
+
   get logoUrl(): string | null {
     if (this.logoError) return null;
     if (this.isImpresion) {
@@ -363,55 +370,58 @@ export class TarjetaCredencialComponent implements AfterViewInit, OnDestroy, OnC
     return true;
   }
 
-  // ================= VALORES QUEMADOS OFICIALES (FLUTTER 1:1) =================
+  // ================= VALORES DE CREDENCIAL (SIN FALLBACKS FICTICIOS) =================
+  private readonly textoSinDato = 'No registra';
+
   get valorRegistro(): string {
     if (this.datos && ('no_tarjeta' in this.datos || 'inscripcion' in this.datos || 'matricula' in this.datos)) {
       const val = this.datos?.no_tarjeta || this.datos?.inscripcion || this.datos?.matricula;
-      if (val !== undefined && val !== null && String(val).trim() !== '') {
+      if (val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== '-') {
         return String(val).trim();
       }
     }
-    return this.tipo === 'sociedad' ? '5892' : '492031-T';
+    return this.textoSinDato;
   }
 
   get valorFecha(): string {
     if (this.datos && 'fecha_resolucion' in this.datos) {
       const val = this.datos?.fecha_resolucion;
-      if (val !== undefined && val !== null && String(val).trim() !== '') {
+      if (val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== '-') {
         return String(val).trim();
       }
     }
-    return this.tipo === 'sociedad' ? '12 - Mar - 2025' : '06 - Feb - 2026';
+    return this.textoSinDato;
   }
 
   get valorMedio3(): string | number {
     if (this.datos && 'resolucion' in this.datos) {
       const val = this.datos?.resolucion;
-      if (val !== undefined && val !== null && String(val).trim() !== '') {
+      if (val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== '-') {
         return String(val).trim();
       }
     }
-    return this.tipo === 'sociedad' ? '0142' : '289';
+    return this.textoSinDato;
   }
 
   get valorTitular(): string {
     if (this.datos && ('nombre_completo' in this.datos || 'razon_social' in this.datos || 'solicitante' in this.datos)) {
       const val = this.datos?.nombre_completo || this.datos?.razon_social || this.datos?.solicitante;
-      if (val !== undefined && val !== null && String(val).trim() !== '') {
+      if (val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== '-') {
         return String(val).trim();
       }
     }
-    return this.tipo === 'sociedad' ? 'Innovación Financiera y Tributaria S.A.S.' : 'Andrés Felipe Torres Cárdenas';
+    return this.textoSinDato;
   }
 
   get valorDocumento(): string {
     if (this.datos && ('no_documento' in this.datos || 'nit' in this.datos || 'documento' in this.datos)) {
       const raw = this.datos?.no_documento || this.datos?.nit || this.datos?.documento || '';
-      if (raw && String(raw).trim() !== '') {
-        return String(raw).replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '').trim();
+      const clean = String(raw).replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '').trim();
+      if (clean !== '' && clean !== '-') {
+        return clean;
       }
     }
-    return this.tipo === 'sociedad' ? '901482310-5' : '1.053.892.146';
+    return this.textoSinDato;
   }
 
   get valorExtra(): string {
@@ -419,22 +429,22 @@ export class TarjetaCredencialComponent implements AfterViewInit, OnDestroy, OnC
       let val = this.tipo === 'sociedad'
         ? (this.datos?.tipo_sociedad || this.datos?.universidad || '')
         : (this.datos?.universidad || this.datos?.tipo_sociedad || '');
-      if (val && String(val).trim() !== '') {
+      if (val && String(val).trim() !== '' && String(val).trim() !== '-') {
         val = String(val).replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores').trim();
         return val;
       }
     }
-    return this.tipo === 'sociedad' ? 'Sociedad de Contadores' : 'Universidad de La Salle';
+    return this.textoSinDato;
   }
 
   get valorPie2Der(): string | number {
     if (this.datos && ('no_expd' in this.datos || 'expediente' in this.datos)) {
       const val = this.datos?.no_expd ?? this.datos?.expediente;
-      if (val !== undefined && val !== null && String(val).trim() !== '') {
+      if (val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== '-' && String(val).trim() !== '0') {
         return val;
       }
     }
-    return this.tipo === 'sociedad' ? '589201' : '621948';
+    return this.textoSinDato;
   }
 
   copiarMatricula(event: MouseEvent): void {
