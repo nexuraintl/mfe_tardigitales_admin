@@ -298,8 +298,12 @@ export class TarjetaPdfService {
     const colorTexto = datos.color_letra_impresion || '#0f172a';
 
     const legalText = isSociedad
-      ? 'Este documento acredita el registro de la Sociedad de Contadores, conforme a lo establecido en la normatividad legal vigente.'
+      ? 'Este documento acredita la calidad de entidad prestadora de servicios contables, conforme a lo establecido en la Ley 43 de 1990 y el Decreto 1510 de 1998.'
       : 'Este documento acredita la calidad de Contador Público, conforme a lo establecido en la Ley 43 de 1990 y el Decreto 1510 de 1998.';
+
+    const fotoGridCols = isSociedad ? '50% 1fr' : '44% 1fr';
+    const fotoAspectRatio = isSociedad ? '163 / 175' : '3 / 4';
+    const fotoObjectPosition = isSociedad ? 'center center' : 'center 25%';
 
     wrapper.innerHTML = `
       <!-- 1. TARJETA CREDENCIAL OFICIAL (VERSIÓN PARA IMPRIMIR: BLANCA CON BORDES Y PATRÓN) -->
@@ -314,10 +318,10 @@ export class TarjetaPdfService {
         </div>
 
         <!-- Fila 2: Foto/Logo + Datos Laterales -->
-        <div style="position: relative; z-index: 2; display: grid; grid-template-columns: 44% 1fr; gap: 16px; align-items: center; margin-bottom: 18px;">
+        <div style="position: relative; z-index: 2; display: grid; grid-template-columns: ${fotoGridCols}; gap: 16px; align-items: center; margin-bottom: 18px;">
           <!-- Foto o Logo -->
-          <div style="width: 100%; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background-color: transparent;">
-            <img src="${fotoSrc}" alt="Fotografía" style="width: 100%; height: 100%; object-fit: cover; object-position: center 25%;" crossorigin="anonymous" />
+          <div style="width: 100%; aspect-ratio: ${fotoAspectRatio}; border-radius: 16px; overflow: hidden; background-color: transparent;">
+            <img src="${fotoSrc}" alt="Fotografía" style="width: 100%; height: 100%; object-fit: cover; object-position: ${fotoObjectPosition};" crossorigin="anonymous" />
           </div>
 
           <!-- Datos Laterales Derechos (3 Bloques Idénticos a Branding) -->

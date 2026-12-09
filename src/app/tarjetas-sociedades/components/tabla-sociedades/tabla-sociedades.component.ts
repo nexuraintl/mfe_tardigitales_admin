@@ -106,7 +106,7 @@ import { TarjetaPermissionScope } from '../../../core/constants/permissions.cons
         </div>
       </div>
 
-      <div class="table-responsive">
+      <div class="table-responsive" (scroll)="onScrollClose()">
         <table class="table table-hover align-middle text-nowrap mb-0 w-100">
           <thead class="table-light">
             <tr>
@@ -183,64 +183,13 @@ import { TarjetaPermissionScope } from '../../../core/constants/permissions.cons
                     type="button" 
                     class="btn btn-outline-secondary dropdown-toggle"
                     [class.dropdown-toggle-split]="canDetalles"
-                    (click)="toggleRowDropdown($event, row.id)"
+                    (click)="toggleRowDropdown($event, row)"
                     aria-expanded="false"
                     title="Más opciones"
                   >
                     <span *ngIf="!canDetalles" class="me-1">Opciones</span>
                     <span class="visually-hidden">Más opciones</span>
                   </button>
-                  <ul 
-                    *ngIf="hasDropdownActions(row)"
-                    class="dropdown-menu dropdown-menu-end shadow-sm border" 
-                    [class.show]="activeDropdownId === row.id"
-                    [style.top]="isDropup(i, paginatedTarjetas.length) ? 'auto' : '100%'"
-                    [style.bottom]="isDropup(i, paginatedTarjetas.length) ? '100%' : 'auto'"
-                    [style.margin-bottom]="isDropup(i, paginatedTarjetas.length) ? '4px' : '0'"
-                    [style.margin-top]="isDropup(i, paginatedTarjetas.length) ? '0' : '4px'"
-                    style="position: absolute; right: 0; z-index: 1050; min-width: 175px;"
-                  >
-                    <li *ngIf="canVerTarjeta">
-                      <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark" type="button" (click)="abrirTarjeta.emit(row); activeDropdownId = null">
-                        <span class="fa fa-id-card-o text-muted" style="width: 16px;"></span>
-                        <span>Ver tarjeta</span>
-                      </button>
-                    </li>
-                    <li *ngIf="canExportar && esTarjetaActiva(row)">
-                      <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark" type="button" (click)="obtenerConstanciaActivacion.emit(row); activeDropdownId = null">
-                        <span class="fa fa-file-text-o text-muted" style="width: 16px;"></span>
-                        <span>Constancia de activación</span>
-                      </button>
-                    </li>
-                    <li *ngIf="canRegenerar && esTarjetaEmitida(row)">
-                      <button
-                        class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark"
-                        type="button"
-                        [disabled]="regenerandoRowId === row.id"
-                        (click)="regenerarTarjeta.emit(row); activeDropdownId = null"
-                      >
-                        <span class="fa fa-repeat text-muted" [class.fa-spin]="regenerandoRowId === row.id" style="width: 16px;"></span>
-                        <span>Regenerar</span>
-                      </button>
-                    </li>
-                    <li *ngIf="canActualizarDatos">
-                      <button
-                        class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark"
-                        type="button"
-                        [disabled]="actualizandoRowId === row.id"
-                        (click)="actualizarDatosPersonales.emit(row); activeDropdownId = null"
-                      >
-                        <span class="fa fa-refresh text-muted" [class.fa-spin]="actualizandoRowId === row.id" style="width: 16px;"></span>
-                        <span>Actualizar datos personales</span>
-                      </button>
-                    </li>
-                    <li *ngIf="canHistorial">
-                      <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark" type="button" (click)="abrirHistorial.emit(row); activeDropdownId = null">
-                        <span class="fa fa-history text-muted" style="width: 16px;"></span>
-                        <span>Historial</span>
-                      </button>
-                    </li>
-                  </ul>
                 </div>
               </td>
             </tr>
@@ -295,6 +244,57 @@ import { TarjetaPermissionScope } from '../../../core/constants/permissions.cons
         </ul>
       </div>
     </div>
+
+    <!-- Menú contextual flotante fuera del contexto de apilamiento de .table-responsive -->
+    <ng-container *ngIf="activeDropdownRow as activeRow">
+      <ul
+        *ngIf="hasDropdownActions(activeRow)"
+        class="dropdown-menu show nx-floating-dropdown shadow border"
+        [ngStyle]="dropdownStyle"
+        (click)="$event.stopPropagation()"
+      >
+        <li *ngIf="canVerTarjeta">
+          <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark" type="button" (click)="abrirTarjeta.emit(activeRow); closeRowDropdown()">
+            <span class="fa fa-id-card-o text-muted" style="width: 16px;"></span>
+            <span>Ver tarjeta</span>
+          </button>
+        </li>
+        <li *ngIf="canExportar && esTarjetaActiva(activeRow)">
+          <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark" type="button" (click)="obtenerConstanciaActivacion.emit(activeRow); closeRowDropdown()">
+            <span class="fa fa-file-text-o text-muted" style="width: 16px;"></span>
+            <span>Constancia de activación</span>
+          </button>
+        </li>
+        <li *ngIf="canRegenerar && esTarjetaEmitida(activeRow)">
+          <button
+            class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark"
+            type="button"
+            [disabled]="regenerandoRowId === activeRow.id"
+            (click)="regenerarTarjeta.emit(activeRow); closeRowDropdown()"
+          >
+            <span class="fa fa-repeat text-muted" [class.fa-spin]="regenerandoRowId === activeRow.id" style="width: 16px;"></span>
+            <span>Regenerar</span>
+          </button>
+        </li>
+        <li *ngIf="canActualizarDatos">
+          <button
+            class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark"
+            type="button"
+            [disabled]="actualizandoRowId === activeRow.id"
+            (click)="actualizarDatosPersonales.emit(activeRow); closeRowDropdown()"
+          >
+            <span class="fa fa-refresh text-muted" [class.fa-spin]="actualizandoRowId === activeRow.id" style="width: 16px;"></span>
+            <span>Actualizar datos personales</span>
+          </button>
+        </li>
+        <li *ngIf="canHistorial">
+          <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-dark" type="button" (click)="abrirHistorial.emit(activeRow); closeRowDropdown()">
+            <span class="fa fa-history text-muted" style="width: 16px;"></span>
+            <span>Historial</span>
+          </button>
+        </li>
+      </ul>
+    </ng-container>
   `
 })
 export class TablaSociedadesComponent {
@@ -404,15 +404,53 @@ export class TablaSociedadesComponent {
   @Output() toggleColumnChange = new EventEmitter<TableColumn>();
 
   isColumnsMenuOpen: boolean = false;
-  activeDropdownId: any = null;
+  activeDropdownRow: TarjetaSociedad | null = null;
+  dropdownStyle: Record<string, string> = {};
+  private dropdownOpenedAt: number = 0;
 
-  isDropup(index: number, total: number): boolean {
-    return total > 2 && index >= total - 3;
+  toggleRowDropdown(event: MouseEvent, row: TarjetaSociedad): void {
+    event.stopPropagation();
+    if (this.activeDropdownRow?.id === row.id) {
+      this.closeRowDropdown();
+      return;
+    }
+
+    const trigger = event.currentTarget as HTMLElement | null;
+    if (trigger) {
+      const rect = trigger.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const openUpward = spaceBelow < 220 && rect.top > spaceBelow;
+      const right = Math.max(8, window.innerWidth - rect.right);
+
+      this.dropdownStyle = openUpward
+        ? {
+            top: 'auto',
+            bottom: `${window.innerHeight - rect.top + 4}px`,
+            right: `${right}px`,
+          }
+        : {
+            top: `${rect.bottom + 4}px`,
+            bottom: 'auto',
+            right: `${right}px`,
+          };
+    }
+
+    this.dropdownOpenedAt = Date.now();
+    this.activeDropdownRow = row;
   }
 
-  toggleRowDropdown(event: MouseEvent, id: any): void {
-    event.stopPropagation();
-    this.activeDropdownId = this.activeDropdownId === id ? null : id;
+  onScrollClose(): void {
+    if (Date.now() - this.dropdownOpenedAt < 150) {
+      return;
+    }
+    this.closeRowDropdown();
+  }
+
+  closeRowDropdown(): void {
+    if (this.activeDropdownRow !== null) {
+      this.activeDropdownRow = null;
+      this.dropdownStyle = {};
+    }
   }
 
   toggleColumnsMenu(event?: MouseEvent): void {
@@ -470,10 +508,21 @@ export class TablaSociedadesComponent {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    this.activeDropdownId = null;
+    this.closeRowDropdown();
     const target = event.target as HTMLElement;
     if (!target.closest('.columns-selector-host')) {
       this.isColumnsMenuOpen = false;
     }
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    this.onScrollClose();
+  }
+
+  @HostListener('window:resize')
+  @HostListener('document:keydown.escape')
+  onViewportChange(): void {
+    this.closeRowDropdown();
   }
 }

@@ -95,8 +95,8 @@ import { TarjetaSociedad } from '../../tarjetas-sociedades.component';
           </div>
         </div>
 
-        <div class="col-md-6">
-          <div class="card shadow-sm border-0 h-100">
+        <div class="col-md-6 d-flex flex-column gap-4">
+          <div class="card shadow-sm border-0">
             <div class="card-header bg-white py-3 border-bottom">
               <h5 class="card-title fw-bold mb-0 text-dark">Historial de lecturas del QR</h5>
             </div>
@@ -121,6 +121,28 @@ import { TarjetaSociedad } from '../../tarjetas-sociedades.component';
               </div>
               <div *ngIf="selectedTarjetaHistorial && (!selectedTarjetaHistorial.lecturas || selectedTarjetaHistorial.lecturas.length === 0)" class="text-muted small py-3 text-center">
                 No hay registros de lecturas del QR.
+              </div>
+            </div>
+          </div>
+
+          <!-- Card: Historial tipo -->
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h5 class="card-title fw-bold mb-0 text-dark">Historial tipo</h5>
+            </div>
+            <div class="card-body p-4">
+              <div *ngIf="selectedTarjetaHistorial && selectedTarjetaHistorial.tipos && selectedTarjetaHistorial.tipos.length > 0" class="d-flex flex-column gap-3">
+                <div *ngFor="let itemTipo of selectedTarjetaHistorial.tipos" class="d-flex justify-content-between align-items-center border-bottom pb-2.5 last-border-0">
+                  <span class="fw-bold text-dark">{{ itemTipo.tipo_label || itemTipo.tipo_asociado }}</span>
+                  <span class="text-muted small">{{ itemTipo.fecha }}</span>
+                </div>
+              </div>
+
+              <div *ngIf="!selectedTarjetaHistorial" class="text-muted small py-3 text-center">
+                <span class="spinner-border spinner-border-sm me-1"></span> Cargando historial tipo...
+              </div>
+              <div *ngIf="selectedTarjetaHistorial && (!selectedTarjetaHistorial.tipos || selectedTarjetaHistorial.tipos.length === 0)" class="text-muted small py-3 text-center">
+                No hay registros de tipo disponibles.
               </div>
             </div>
           </div>
