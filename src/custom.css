@@ -130,6 +130,14 @@
   z-index: 1 !important;
 }
 
+.nx-floating-dropdown {
+  position: fixed !important;
+  left: auto !important;
+  z-index: 1050 !important;
+  min-width: 195px;
+  margin: 0 !important;
+}
+
 .columns-selector-host {
   position: relative !important;
   z-index: 1050 !important;
