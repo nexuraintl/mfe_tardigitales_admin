@@ -157,6 +157,15 @@ export class CrearNotificacionComponent {
     return `${year}-${month}-${day} ${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
   }
 
+  // Helper para mostrar fecha legible (DD/MM/AAAA HH:mm) a partir de YYYY-MM-DD HH:mm(:ss)
+  private formatReadableDateTime(isoDateTime?: string): string {
+    if (!isoDateTime) return '';
+    const match = isoDateTime.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!match) return isoDateTime;
+    const [, year, month, day, hour, min] = match;
+    return `${day}/${month}/${year} ${hour}:${min}`;
+  }
+
   guardarConfiguracion(): void {
     this.currentError = null;
     this.warningMsg = '';
@@ -262,17 +271,31 @@ export class CrearNotificacionComponent {
       next: (responses: any[]) => {
         this.loading = false;
         const anyFailed = responses.some(r => r?.data?.estado === 'Fallida');
-        const customMessage = responses.find(r => r?.message && r.message !== 'Notificación registrada exitosamente.')?.message;
+        const adjustedResp = responses.find(r => r?.message && r.message !== 'Notificación registrada exitosamente.');
+        const alertType: 'success' | 'warning' = (anyFailed || !!adjustedResp) ? 'warning' : 'success';
 
-        const finalMsg = anyFailed
-          ? 'La notificación se registró, pero el envío Push presentó un fallo. Revise el historial.'
-          : (customMessage || (this.sendMode === 'now'
+        let finalMsg: string;
+        if (anyFailed) {
+          finalMsg = 'La notificación se registró, pero el envío Push presentó un fallo. Revise el historial.';
+        } else if (adjustedResp) {
+          const adjustedDate = this.formatReadableDateTime(adjustedResp?.data?.proxima_ejecucion);
+          finalMsg = adjustedDate
+            ? `Notificación programada para el ${adjustedDate}. ${adjustedResp.message}`
+            : `Notificación programada. ${adjustedResp.message}`;
+        } else {
+          finalMsg = this.sendMode === 'now'
             ? 'Notificación enviada exitosamente.'
-            : 'Notificación programada exitosamente.'));
+            : 'Notificación programada exitosamente.';
+        }
 
-        this.successMsg = `${finalMsg} Redirigiendo al historial...`;
+        if (alertType === 'warning') {
+          this.warningMsg = `${finalMsg} Redirigiendo al historial...`;
+        } else {
+          this.successMsg = `${finalMsg} Redirigiendo al historial...`;
+        }
+
         setTimeout(() => {
-          this.router.navigate(['/historial'], { state: { successMsg: finalMsg } });
+          this.router.navigate(['/historial'], { state: { successMsg: finalMsg, alertType } });
         }, 1200);
       },
       error: (err) => {
