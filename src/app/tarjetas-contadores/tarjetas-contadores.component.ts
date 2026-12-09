@@ -931,26 +931,20 @@ export class TarjetasContadoresComponent implements OnInit {
 
           if (item) {
             const nombres = item.nombre_completo ?? [item.nombres, item.primer_apellido, item.segundo_apellido].filter(Boolean).join(' ').trim();
-            const docTipo = item.tipo_documento ?? 'CC';
             const docNum = item.no_documento ?? identification;
-
-            const localTarjeta = this.tarjetas.find(t =>
-              (t.no_documento || '').replace(/\D/g, '') === String(docNum).replace(/\D/g, '')
-            );
 
             this.datosConsulta = {
               solicitante: nombres || '',
               documento: String(docNum),
               matricula: item.no_tarjeta ?? '',
               expediente: item.no_expd ?? '',
-              correo: localTarjeta?.correo ?? item.correo ?? '',
+              correo: item.correo ?? '',
               universidad: item.universidad ?? '',
               estado: item.estado_contador ?? item.estado_registro ?? '',
               seccional: item.seccional ?? '',
               resolucion: item.resolucion ?? '',
-              fecha_resolucion: item.fecha_resolucion ?? localTarjeta?.fecha_resolucion ?? '',
-              foto: item.foto ?? item.pdf ?? localTarjeta?.foto ?? null,
-              existe: !!localTarjeta
+              fecha_resolucion: item.fecha_resolucion ?? '',
+              foto: item.foto ?? item.pdf ?? null
             };
           } else {
             this.datosConsulta = null;

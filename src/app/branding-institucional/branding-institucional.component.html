@@ -54,7 +54,7 @@
           <!-- Campo: Firma del Director General -->
           <div class="branding-field full mb-3">
             <label for="brandingFirmaDirector" class="form-label fw-semibold text-secondary small mb-1">
-              Firma del director general (PNG transparente o JPG - Máx. 500 KB) <span class="text-secondary">*</span>
+              Firma del director general (PNG - Máx. 500 KB) <span class="text-secondary">*</span>
             </label>
 
             <!-- Previsualización de la firma seleccionada -->
@@ -81,7 +81,7 @@
               </button>
             </div>
 
-            <input type="file" id="brandingFirmaDirector" accept="image/png,image/jpeg,image/svg+xml"
+            <input type="file" id="brandingFirmaDirector" accept="image/png,.png"
               class="form-control form-control-sm" [class.is-invalid]="!!errorFirma"
               (change)="onFirmaSelected($event)" />
             <nx-field-error [error]="errorFirma"></nx-field-error>

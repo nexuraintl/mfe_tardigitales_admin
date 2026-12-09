@@ -231,7 +231,7 @@ export class BrandingInstitucionalComponent implements OnInit {
   }
 
   onFirmaSelected(event: any): void {
-    const file = event.target.files?.[0];
+    const file: File | undefined = event.target.files?.[0];
     if (!file) return;
 
     if (file.size > 500 * 1024) {
@@ -240,23 +240,48 @@ export class BrandingInstitucionalComponent implements OnInit {
       return;
     }
 
-    if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) {
+    const isPngMime = file.type === 'image/png';
+    const isPngExt = file.name.toLowerCase().endsWith('.png');
+    if (!isPngMime || !isPngExt) {
       event.target.value = '';
-      this.errorFirma = 'Seleccione un formato de imagen válido para la firma (PNG con fondo transparente recomendado, JPG o SVG).';
+      this.errorFirma = 'Solo se permiten imágenes en formato PNG para la firma.';
       return;
     }
 
-    this.errorFirma = '';
-    this.firmaFile = file;
-    this.firmaSourceText = `Archivo: ${file.name}`;
-    this.currentError = null;
+    const headerReader = new FileReader();
+    headerReader.onload = () => {
+      const bytes = new Uint8Array(headerReader.result as ArrayBuffer);
+      const isPngSignature =
+        bytes.length >= 8 &&
+        bytes[0] === 0x89 &&
+        bytes[1] === 0x50 &&
+        bytes[2] === 0x4e &&
+        bytes[3] === 0x47 &&
+        bytes[4] === 0x0d &&
+        bytes[5] === 0x0a &&
+        bytes[6] === 0x1a &&
+        bytes[7] === 0x0a;
 
-    const reader = new FileReader();
-    reader.onload = (e: any) => {
-      this.firmaPreviewUrl = e.target.result;
-      this.cdr.detectChanges();
+      if (!isPngSignature) {
+        event.target.value = '';
+        this.errorFirma = 'Solo se permiten imágenes en formato PNG válido para la firma.';
+        this.cdr.detectChanges();
+        return;
+      }
+
+      this.errorFirma = '';
+      this.firmaFile = file;
+      this.firmaSourceText = `Archivo: ${file.name}`;
+      this.currentError = null;
+
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.firmaPreviewUrl = e.target.result;
+        this.cdr.detectChanges();
+      };
+      reader.readAsDataURL(file);
     };
-    reader.readAsDataURL(file);
+    headerReader.readAsArrayBuffer(file.slice(0, 8));
   }
 
   quitarFirma(): void {
@@ -323,6 +348,12 @@ export class BrandingInstitucionalComponent implements OnInit {
 
     if (!this.firmaPreviewUrl) {
       this.errorFirma = 'La imagen de la firma del director general es obligatoria para la emisión.';
+      hasErrors = true;
+    } else if (
+      this.firmaPreviewUrl.startsWith('data:') &&
+      !this.firmaPreviewUrl.toLowerCase().startsWith('data:image/png;base64,')
+    ) {
+      this.errorFirma = 'Solo se permiten imágenes en formato PNG para la firma.';
       hasErrors = true;
     }
 
