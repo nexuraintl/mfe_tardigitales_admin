@@ -287,6 +287,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.menuSections = this.permissionsService.filterMenuSections(this.masterMenuSections);
       this.updateViewActions(this.currentUrl);
       this.cdr.markForCheck();
+      if (this.permissionsService.initialized() && this.permissionsService.authenticated()) {
+        setTimeout(() => {
+          this.hideHeaderSearch();
+          this.hideFooterLinks();
+        }, 0);
+      }
     });
   }
 
@@ -319,6 +325,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.hideHeaderSearch();
+    this.hideFooterLinks();
   }
 
   ngOnDestroy(): void {
@@ -346,6 +353,31 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     applyHide();
     if (typeof customElements !== 'undefined') {
       customElements.whenDefined('nx-admin-header').then(() => {
+        applyHide();
+        setTimeout(applyHide, 100);
+        setTimeout(applyHide, 500);
+      });
+    }
+  }
+
+  private hideFooterLinks(): void {
+    if (typeof window === 'undefined') return;
+
+    const applyHide = () => {
+      const footerEl = document.querySelector('nx-admin-footer');
+      if (footerEl?.shadowRoot) {
+        if (!footerEl.shadowRoot.getElementById('nx-hide-footer-links-style')) {
+          const style = document.createElement('style');
+          style.id = 'nx-hide-footer-links-style';
+          style.textContent = '.nx-footer-links { display: none !important; }';
+          footerEl.shadowRoot.appendChild(style);
+        }
+      }
+    };
+
+    applyHide();
+    if (typeof customElements !== 'undefined') {
+      customElements.whenDefined('nx-admin-footer').then(() => {
         applyHide();
         setTimeout(applyHide, 100);
         setTimeout(applyHide, 500);
@@ -656,9 +688,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onProfileAction(event: CustomEvent): void {
-    const action = event.detail?.action;
-    if (action === 'logout') {
-      window.location.href = '/admin';
+    const actionId = event.detail?.actionId;
+    if (actionId === 'profile') {
+      window.location.href = '/loader.php?lServicio=Usuarios&lTipo=usuario&uOpcion=myInfo';
+    } else if (actionId === 'change-password') {
+      window.location.href = '/loader.php?lServicio=Usuarios&lTipo=usuario&uOpcion=passwd';
+    } else if (actionId === 'logout') {
+      window.location.href = '/loader.php?lServicio=Usuarios&lTipo=usuario&uOpcion=logout';
     }
   }
 }
