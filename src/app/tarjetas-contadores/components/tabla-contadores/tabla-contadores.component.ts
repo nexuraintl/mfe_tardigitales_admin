@@ -272,8 +272,8 @@ import { TarjetaPermissionScope } from '../../../core/constants/permissions.cons
             [disabled]="regenerandoRowId === activeRow.id"
             (click)="regenerarTarjeta.emit(activeRow); closeRowDropdown()"
           >
-            <span class="fa fa-repeat text-muted" [class.fa-spin]="regenerandoRowId === activeRow.id" style="width: 16px;"></span>
-            <span>Regenerar</span>
+            <span class="fa text-muted" [ngClass]="regenerandoRowId === activeRow.id ? 'fa-spinner fa-spin' : 'fa-paper-plane-o'" style="width: 16px;"></span>
+            <span>Reenviar</span>
           </button>
         </li>
         <li *ngIf="canActualizarDatos">

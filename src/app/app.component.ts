@@ -581,17 +581,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         : [];
     } else if (cleanUrl.includes('certificados')) {
       this.primaryAction = null;
-      this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.CERT_LISTADO)
-        ? [
-          {
-            id: 'exportar-csv',
-            label: 'Exportar CSV',
-            icon: 'fa fa-download',
-            btnClass: 'btn btn-outline-secondary',
-            action: () => this.activeComponent?.exportarCSV?.()
-          }
-        ]
-        : [];
+      this.viewActions = [];
     } else if (cleanUrl.includes('auditoria')) {
       this.primaryAction = null;
       this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.AUDITORIA_API_REG)
