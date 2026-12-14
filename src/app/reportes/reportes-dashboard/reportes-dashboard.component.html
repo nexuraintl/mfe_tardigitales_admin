@@ -127,9 +127,9 @@
             <strong>{{ (data.cards.registro_activo ?? (data.cards.contadores_total + data.cards.sociedades_total)) | number:'1.0-0' }}</strong>
           </div>
 
-          <!-- Cancelada -->
+          <!-- Cancelado -->
           <div class="horizontal-chart-row">
-            <span class="chart-label">Cancelada</span>
+            <span class="chart-label">Cancelado</span>
             <div class="chart-track">
               <div class="chart-fill bg-danger" [style.width]="getRegistroWidth(data.cards.registro_cancelada ?? data.cards.cancelada)"></div>
             </div>
@@ -149,7 +149,7 @@
         <!-- Leyenda -->
         <div class="report-chart-footer mt-2 pt-2 border-top d-flex gap-3 text-muted small">
           <span class="d-flex align-items-center gap-1"><i class="legend-dot bg-success"></i> Activo</span>
-          <span class="d-flex align-items-center gap-1"><i class="legend-dot bg-danger"></i> Cancelada</span>
+          <span class="d-flex align-items-center gap-1"><i class="legend-dot bg-danger"></i> Cancelado</span>
           <span class="d-flex align-items-center gap-1"><i class="legend-dot bg-secondary"></i> Fallecido</span>
         </div>
       </div>
