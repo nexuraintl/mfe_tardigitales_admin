@@ -6,6 +6,7 @@
     *ngIf="tipo === 'contador'"
     class="tarjeta tarjeta--contador"
     [class.tarjeta--impresion]="isImpresion"
+    [style.color]="colorTexto"
     data-tipo="contador"
     aria-label="Tarjeta profesional de Andrés Felipe Torres Cárdenas"
   >
@@ -92,6 +93,7 @@
     *ngIf="tipo === 'sociedad'"
     class="tarjeta tarjeta--sociedad"
     [class.tarjeta--impresion]="isImpresion"
+    [style.color]="colorTexto"
     data-tipo="sociedad"
     aria-label="Tarjeta de registro de Innovación Financiera y Tributaria S.A.S."
   >
@@ -146,7 +148,7 @@
 
       <div class="fila-flex">
         <div class="dato izq" [class.campo-oculto]="!isTitularVisible">
-          <p class="linea etiqueta">Nombre</p>
+          <p class="linea etiqueta">Razón social</p>
           <p class="linea linea--valor v-b4-medium">{{ valorTitular }}</p>
         </div>
         <div class="dato dato--fin der" [class.campo-oculto]="!isDocumentoVisible">

@@ -117,6 +117,7 @@ export class TarjetasSociedadesComponent implements OnInit {
   auditoriaActualizarDatos: AuditoriaActualizacionDatos | null = null;
   errorActualizarDatosMsg: string = '';
   actualizandoRowId: number | null = null;
+  regenerandoRowId: number | null = null;
 
   // Semilla QR para simular matriz dinámica
   qrSeed: number = 0.8;
@@ -919,45 +920,12 @@ export class TarjetasSociedadesComponent implements OnInit {
     this.http.get<any>(`${API_BASE}/tarjetas/consult-registry?documento=${encodeURIComponent(identification)}&tipo_tarjeta=sociedades&tipo=${encodeURIComponent(this.tipoSolicitud)}&client_id=${this.clientId}`)
       .subscribe({
         next: (res) => {
+          this.cargandoBusqueda = false;
+          this.busquedaRealizada = true;
           const item = res && res.status === 'success' ? res.data : (res && res.disponibles && res.disponibles.length > 0 ? res.disponibles[0] : null);
 
           if (item) {
-            this.cargandoBusqueda = false;
-            this.busquedaRealizada = true;
             this.aplicarSociedadConsultada(item, identification);
-          } else {
-            this.buscarSociedadEnBaseLocal(identification);
-          }
-        },
-        error: (err) => {
-          console.warn('Registro no retornado por API externa JCC, verificando base de datos local:', err);
-          this.buscarSociedadEnBaseLocal(identification);
-        }
-      });
-  }
-
-  private buscarSociedadEnBaseLocal(identification: string): void {
-    const docClean = identification.replace(/\D/g, '');
-    const localTarjeta = this.tarjetas.find(t =>
-      (t.nit || '').replace(/\D/g, '') === docClean
-    );
-
-    if (localTarjeta) {
-      this.cargandoBusqueda = false;
-      this.busquedaRealizada = true;
-      this.aplicarSociedadConsultada(localTarjeta, identification);
-      return;
-    }
-
-    this.http.get<any>(`${API_BASE}/tarjetas/list?tipo_tarjeta=sociedades&client_id=${this.clientId}&texto=${encodeURIComponent(identification)}&page=1&page_size=5`)
-      .subscribe({
-        next: (searchRes) => {
-          this.cargandoBusqueda = false;
-          this.busquedaRealizada = true;
-          const foundList = Array.isArray(searchRes) ? searchRes : (searchRes?.data || []);
-          const match = foundList.find((s: any) => (s.nit || '').replace(/\D/g, '') === docClean) || (foundList.length > 0 ? foundList[0] : null);
-          if (match) {
-            this.aplicarSociedadConsultada(match, identification);
           } else {
             this.datosConsulta = null;
             this.tipoAlerta = 'warning';
@@ -965,24 +933,31 @@ export class TarjetasSociedadesComponent implements OnInit {
             this.cdr.detectChanges();
           }
         },
-        error: () => {
+        error: (err) => {
+          console.error('Error al consultar sociedad en la JCC:', err);
           this.cargandoBusqueda = false;
           this.busquedaRealizada = true;
           this.datosConsulta = null;
-          this.tipoAlerta = 'warning';
-          this.mensajeError = "No se encontró ningún registro oficial para el NIT especificado en la JCC.";
+          const appErr = this.errorHandler.parseError(err, 'MS_3834_CONSULTA_SOCIEDAD', `${API_BASE}/tarjetas/consult-registry`);
+          let userMsg = appErr.mensaje_base || appErr.message;
+          userMsg = userMsg.replace(/^Error\s+\d+\s*-\s*[A-Z_]+:\s*/i, '');
+          userMsg = userMsg.split('Tabla afectada:')[0].trim();
+          userMsg = userMsg.split('Detalle técnico:')[0].trim();
+          this.tipoAlerta = 'danger';
+          this.mensajeError = userMsg || 'No se pudo consultar el registro de la sociedad en la JCC.';
           this.cdr.detectChanges();
         }
       });
   }
 
   private aplicarSociedadConsultada(item: any, identification: string): void {
-    const razonSocial = item.razon_social || item.solicitante || "Sociedad de Contadores";
+    const razonSocial = item.razon_social || item.solicitante || '';
     const docNum = item.nit || item.documento || identification;
 
-    const localTarjeta = this.tarjetas.find(t =>
-      (t.nit || '').replace(/\D/g, '') === String(docNum).replace(/\D/g, '')
-    );
+    const matriculaVal = item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : '');
+    const tipoSociedadVal = item.tipo_sociedad
+      ? String(item.tipo_sociedad).replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores')
+      : '';
 
     this.datosConsulta = {
       ...item,
@@ -990,21 +965,20 @@ export class TarjetasSociedadesComponent implements OnInit {
       razon_social: razonSocial,
       documento: String(docNum),
       nit: String(docNum),
-      matricula: item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : `REG-${docNum}`),
-      inscripcion: item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : `REG-${docNum}`),
-      no_tarjeta: item.inscripcion || item.matricula || (item.no_tarjeta ? String(item.no_tarjeta) : `REG-${docNum}`),
-      expediente: item.no_expd ?? item.expediente ?? 0,
-      no_expd: item.no_expd ?? item.expediente ?? 0,
-      correo: localTarjeta?.correo || item.correo || '',
-      representante: item.representante_legal || "Representante Legal Autorizado",
-      estado: item.estado_sociedad || item.estado || "ACTIVO",
-      seccional: item.seccional || "",
-      resolucion: item.resolucion || "",
-      fecha_resolucion: item.fecha_resolucion || "",
-      tipo_sociedad: (item.tipo_sociedad || "Sociedad de Contadores").replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores'),
-      universidad: (item.tipo_sociedad || "Sociedad de Contadores").replace(/Sociedad de Contadores Públicos/gi, 'Sociedad de Contadores'),
-      foto: item.foto || item.pdf || localTarjeta?.foto || null,
-      existe: !!localTarjeta || !!item.id
+      matricula: matriculaVal,
+      inscripcion: matriculaVal,
+      no_tarjeta: matriculaVal,
+      expediente: item.no_expd ?? item.expediente ?? '',
+      no_expd: item.no_expd ?? item.expediente ?? '',
+      correo: item.correo || '',
+      representante: item.representante_legal || '',
+      estado: item.estado_sociedad || item.estado || '',
+      seccional: item.seccional || '',
+      resolucion: item.resolucion || '',
+      fecha_resolucion: item.fecha_resolucion || '',
+      tipo_sociedad: tipoSociedadVal,
+      universidad: tipoSociedadVal,
+      foto: item.foto || item.pdf || null
     };
     this.cdr.detectChanges();
   }
@@ -1058,7 +1032,27 @@ export class TarjetasSociedadesComponent implements OnInit {
   }
 
   regenerarTarjeta(t: TarjetaSociedad): void {
-    this.abrirModalActualizarDatos(t);
+    if (!t || this.regenerandoRowId === t.id) return;
+    if (String(t.estado_tarjeta || '').trim().toLowerCase() !== 'emitida') return;
+
+    this.regenerandoRowId = t.id;
+    this.currentError = null;
+    this.mensajeExito = '';
+    this.cdr.detectChanges();
+
+    const url = `${API_BASE}/tarjetas/${t.id}/regenerar?tipo_tarjeta=sociedades&client_id=${this.clientId}`;
+    this.http.post<any>(url, {}).subscribe({
+      next: (res) => {
+        this.regenerandoRowId = null;
+        this.mensajeExito = res?.message || 'Correo de activación reenviado correctamente.';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.regenerandoRowId = null;
+        this.currentError = this.errorHandler.parseError(err, 'MS_3831_TARJETAS_REGENERAR', url);
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   abrirModalActualizarDatos(t: TarjetaSociedad): void {

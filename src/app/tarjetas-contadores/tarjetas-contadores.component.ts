@@ -121,6 +121,7 @@ export class TarjetasContadoresComponent implements OnInit {
   auditoriaActualizarDatos: AuditoriaActualizacionDatos | null = null;
   errorActualizarDatosMsg: string = '';
   actualizandoRowId: number | null = null;
+  regenerandoRowId: number | null = null;
 
   // Semilla QR para simular matriz dinámica
   qrSeed: number = 0.5;
@@ -930,25 +931,20 @@ export class TarjetasContadoresComponent implements OnInit {
 
           if (item) {
             const nombres = item.nombre_completo ?? [item.nombres, item.primer_apellido, item.segundo_apellido].filter(Boolean).join(' ').trim();
-            const docTipo = item.tipo_documento ?? 'CC';
             const docNum = item.no_documento ?? identification;
 
-            const localTarjeta = this.tarjetas.find(t =>
-              (t.no_documento || '').replace(/\D/g, '') === String(docNum).replace(/\D/g, '')
-            );
-
             this.datosConsulta = {
-              solicitante: nombres || "Contador Público",
+              solicitante: nombres || '',
               documento: String(docNum),
-              matricula: item.no_tarjeta ?? `TP-${docNum}`,
-              expediente: item.no_expd ?? 0,
-              correo: localTarjeta?.correo ?? item.correo ?? '',
+              matricula: item.no_tarjeta ?? '',
+              expediente: item.no_expd ?? '',
+              correo: item.correo ?? '',
               universidad: item.universidad ?? '',
-              estado: item.estado_contador ?? item.estado_registro ?? "ACTIVO",
-              seccional: item.seccional ?? "",
-              resolucion: item.resolucion ?? "",
-              foto: item.foto ?? item.pdf ?? localTarjeta?.foto ?? null,
-              existe: !!localTarjeta
+              estado: item.estado_contador ?? item.estado_registro ?? '',
+              seccional: item.seccional ?? '',
+              resolucion: item.resolucion ?? '',
+              fecha_resolucion: item.fecha_resolucion ?? '',
+              foto: item.foto ?? item.pdf ?? null
             };
           } else {
             this.datosConsulta = null;
@@ -1023,7 +1019,27 @@ export class TarjetasContadoresComponent implements OnInit {
   }
 
   regenerarTarjeta(t: TarjetaContador): void {
-    this.abrirModalActualizarDatos(t);
+    if (!t || this.regenerandoRowId === t.id) return;
+    if (String(t.estado_tarjeta || '').trim().toLowerCase() !== 'emitida') return;
+
+    this.regenerandoRowId = t.id;
+    this.currentError = null;
+    this.mensajeExito = '';
+    this.cdr.detectChanges();
+
+    const url = `${API_BASE}/tarjetas/${t.id}/regenerar?tipo_tarjeta=contadores&client_id=${this.clientId}`;
+    this.http.post<any>(url, {}).subscribe({
+      next: (res) => {
+        this.regenerandoRowId = null;
+        this.mensajeExito = res?.message || 'Correo de activación reenviado correctamente.';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.regenerandoRowId = null;
+        this.currentError = this.errorHandler.parseError(err, 'MS_3831_TARJETAS_REGENERAR', url);
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   abrirModalActualizarDatos(t: TarjetaContador): void {

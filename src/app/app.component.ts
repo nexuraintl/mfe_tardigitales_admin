@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, AfterViewInit, inject, ChangeDetectorRef, effect } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, AfterViewInit, OnDestroy, inject, ChangeDetectorRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
@@ -24,10 +24,20 @@ export interface HeaderAction {
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
-export class App implements OnInit, AfterViewInit {
+export class App implements OnInit, AfterViewInit, OnDestroy {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   public permissionsService = inject(PermissionsService);
+  private lastSessionCheckAt = 0;
+
+  private readonly onWindowFocusOrVisible = (): void => {
+    if (this.isPublicRoute) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    const now = Date.now();
+    if (now - this.lastSessionCheckAt < 5000) return;
+    this.lastSessionCheckAt = now;
+    this.permissionsService.verifyActiveSession().subscribe();
+  };
 
   currentUrl = (typeof window !== 'undefined' && window.location.pathname) ? window.location.pathname : '';
   pageTitle = 'Tarjeta digital para contadores';
@@ -54,7 +64,7 @@ export class App implements OnInit, AfterViewInit {
     '/validador-qr': 'Campos del validador QR',
     '/validador-qr-contadores': 'Validador QR — Contadores',
     '/validador-qr-sociedades': 'Validador QR — Sociedades',
-    '/certificados': 'Certificados oficiales',
+    '/certificados': 'Certificados de vigencia y antecedentes',
     '/reportes/contadores': 'Reporte contadores',
     '/reportes/sociedades': 'Reporte sociedades',
     '/reportes/notificaciones': 'Reporte notificaciones',
@@ -277,6 +287,12 @@ export class App implements OnInit, AfterViewInit {
       this.menuSections = this.permissionsService.filterMenuSections(this.masterMenuSections);
       this.updateViewActions(this.currentUrl);
       this.cdr.markForCheck();
+      if (this.permissionsService.initialized() && this.permissionsService.authenticated()) {
+        setTimeout(() => {
+          this.hideHeaderSearch();
+          this.hideFooterLinks();
+        }, 0);
+      }
     });
   }
 
@@ -288,6 +304,10 @@ export class App implements OnInit, AfterViewInit {
 
     if (!this.isPublicRoute) {
       this.permissionsService.ensureInitialized().subscribe();
+      if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', this.onWindowFocusOrVisible);
+        window.addEventListener('focus', this.onWindowFocusOrVisible);
+      }
     }
 
     this.updatePageTitle(this.currentUrl);
@@ -305,6 +325,14 @@ export class App implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.hideHeaderSearch();
+    this.hideFooterLinks();
+  }
+
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onWindowFocusOrVisible);
+      window.removeEventListener('focus', this.onWindowFocusOrVisible);
+    }
   }
 
   private hideHeaderSearch(): void {
@@ -325,6 +353,31 @@ export class App implements OnInit, AfterViewInit {
     applyHide();
     if (typeof customElements !== 'undefined') {
       customElements.whenDefined('nx-admin-header').then(() => {
+        applyHide();
+        setTimeout(applyHide, 100);
+        setTimeout(applyHide, 500);
+      });
+    }
+  }
+
+  private hideFooterLinks(): void {
+    if (typeof window === 'undefined') return;
+
+    const applyHide = () => {
+      const footerEl = document.querySelector('nx-admin-footer');
+      if (footerEl?.shadowRoot) {
+        if (!footerEl.shadowRoot.getElementById('nx-hide-footer-links-style')) {
+          const style = document.createElement('style');
+          style.id = 'nx-hide-footer-links-style';
+          style.textContent = '.nx-footer-links { display: none !important; }';
+          footerEl.shadowRoot.appendChild(style);
+        }
+      }
+    };
+
+    applyHide();
+    if (typeof customElements !== 'undefined') {
+      customElements.whenDefined('nx-admin-footer').then(() => {
         applyHide();
         setTimeout(applyHide, 100);
         setTimeout(applyHide, 500);
@@ -528,17 +581,7 @@ export class App implements OnInit, AfterViewInit {
         : [];
     } else if (cleanUrl.includes('certificados')) {
       this.primaryAction = null;
-      this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.CERT_LISTADO)
-        ? [
-          {
-            id: 'exportar-csv',
-            label: 'Exportar CSV',
-            icon: 'fa fa-download',
-            btnClass: 'btn btn-outline-secondary',
-            action: () => this.activeComponent?.exportarCSV?.()
-          }
-        ]
-        : [];
+      this.viewActions = [];
     } else if (cleanUrl.includes('auditoria')) {
       this.primaryAction = null;
       this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.AUDITORIA_API_REG)
@@ -635,9 +678,13 @@ export class App implements OnInit, AfterViewInit {
   }
 
   onProfileAction(event: CustomEvent): void {
-    const action = event.detail?.action;
-    if (action === 'logout') {
-      window.location.href = '/admin';
+    const actionId = event.detail?.actionId;
+    if (actionId === 'profile') {
+      window.location.href = '/loader.php?lServicio=Usuarios&lTipo=usuario&uOpcion=myInfo';
+    } else if (actionId === 'change-password') {
+      window.location.href = '/loader.php?lServicio=Usuarios&lTipo=usuario&uOpcion=passwd';
+    } else if (actionId === 'logout') {
+      window.location.href = '/loader.php?lServicio=Usuarios&lTipo=usuario&uOpcion=logout';
     }
   }
 }

@@ -19,6 +19,7 @@ export interface TarjetaPdfData {
   no_documento?: string;
   nit?: string;
   universidad?: string;
+  tipo_sociedad?: string;
   foto?: string;
   hash_sha256?: string;
   token_verificacion?: string;
@@ -210,7 +211,7 @@ export class TarjetaPdfService {
   private async generarQrDataUrl(hash: string): Promise<string> {
     try {
       const host = (typeof window !== 'undefined' && window.location.origin) ? window.location.origin : 'http://local-jcc.nexura.com.co';
-      const urlVerificacion = `${host}/admin/tardigitales/verificar?token=${hash}`;
+      const urlVerificacion = `${host}/user/tardigitales/verificar?token=${hash}`;
       return await QRCode.toDataURL(urlVerificacion, {
         width: 250,
         margin: 1,
@@ -258,30 +259,38 @@ export class TarjetaPdfService {
 
     const isSociedad = datos.tipo === 'sociedad';
 
-    // Mapeo unificado y exacto a TarjetaCredencialComponent
+    // Mapeo unificado y exacto a TarjetaCredencialComponent (sin datos ficticios)
+    const sinDato = 'No registra';
+    const limpiar = (v: unknown): string => {
+      const s = String(v ?? '').trim();
+      return s && s !== '-' ? s : '';
+    };
+
     const labelRegistro = isSociedad ? 'Número de Registro' : 'Tarjeta profesional';
-    const valorRegistro = isSociedad ? (datos.inscripcion || '5892') : (datos.no_tarjeta || '492031-T');
+    const valorRegistro = limpiar(isSociedad ? datos.inscripcion : datos.no_tarjeta) || sinDato;
 
     const labelFecha = 'Fecha Res. Inscripción';
-    const valorFecha = datos.fecha_resolucion || (isSociedad ? '12 - Mar - 2025' : '06 - Feb - 2026');
+    const valorFecha = limpiar(datos.fecha_resolucion) || sinDato;
 
     const labelMedio3 = isSociedad ? 'Número de Expediente' : 'Resolución Inscripción';
-    const valorMedio3 = isSociedad ? (datos.no_expd || '621948') : (datos.resolucion || '289');
+    const valorMedio3 = limpiar(isSociedad ? datos.no_expd : datos.resolucion) || sinDato;
 
     const labelTitular = isSociedad ? 'Razón social' : 'Nombre';
-    const valorTitular = isSociedad ? (datos.razon_social || 'Sociedad de Contadores') : (datos.nombre_completo || 'Andrés Felipe Torres Cárdenas');
+    const valorTitular = limpiar(isSociedad ? datos.razon_social : datos.nombre_completo) || sinDato;
 
     const labelDocumento = isSociedad ? 'NIT' : 'Cédula de ciudadanía';
     const rawDoc = isSociedad ? datos.nit : datos.no_documento;
-    const valorDocumento = String(rawDoc || '').replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '').trim() || (isSociedad ? '901482310-5' : '1.053.892.146');
+    const valorDocumento = limpiar(String(rawDoc || '').replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '')) || sinDato;
 
-    const labelExtra = isSociedad ? 'Tipo de registro' : 'Institución de Educación Superior';
-    const valorExtra = datos.universidad || (isSociedad ? 'Sociedad de Contadores' : 'Universidad de La Salle');
+    const labelExtra = isSociedad ? 'Tipo de registro' : 'Institución de educación superior';
+    const valorExtra = limpiar(
+      isSociedad ? (datos.tipo_sociedad || datos.universidad) : datos.universidad
+    ) || sinDato;
 
     const labelPie2Der = isSociedad ? 'Res. Inscripción' : 'N. Expediente';
-    const valorPie2Der = isSociedad ? (datos.resolucion || '0142') : (datos.no_expd || '621948');
+    const valorPie2Der = limpiar(isSociedad ? datos.resolucion : datos.no_expd) || sinDato;
 
-    const fotoSrc = datos.foto || (isSociedad ? 'assets/images/card-logo-sociedades.png' : 'assets/images/default-avatar.svg');
+    const fotoSrc = datos.foto || 'assets/images/default-avatar.svg';
     // Logo oficial institucional para impresión
     const logoSrc = datos.logo_impresion_url || datos.logo_url || 'assets/images/logo_impresion_jcc.png';
     // Patrón de fondo para impresión (marca de agua/trama sutil)
@@ -289,8 +298,12 @@ export class TarjetaPdfService {
     const colorTexto = datos.color_letra_impresion || '#0f172a';
 
     const legalText = isSociedad
-      ? 'Este documento acredita el registro de la Sociedad de Contadores, conforme a lo establecido en la normatividad legal vigente.'
+      ? 'Este documento acredita la calidad de entidad prestadora de servicios contables, conforme a lo establecido en la Ley 43 de 1990 y el Decreto 1510 de 1998.'
       : 'Este documento acredita la calidad de Contador Público, conforme a lo establecido en la Ley 43 de 1990 y el Decreto 1510 de 1998.';
+
+    const fotoGridCols = isSociedad ? '50% 1fr' : '44% 1fr';
+    const fotoAspectRatio = isSociedad ? '163 / 175' : '3 / 4';
+    const fotoObjectPosition = isSociedad ? 'center center' : 'center 25%';
 
     wrapper.innerHTML = `
       <!-- 1. TARJETA CREDENCIAL OFICIAL (VERSIÓN PARA IMPRIMIR: BLANCA CON BORDES Y PATRÓN) -->
@@ -305,10 +318,10 @@ export class TarjetaPdfService {
         </div>
 
         <!-- Fila 2: Foto/Logo + Datos Laterales -->
-        <div style="position: relative; z-index: 2; display: grid; grid-template-columns: 44% 1fr; gap: 16px; align-items: center; margin-bottom: 18px;">
+        <div style="position: relative; z-index: 2; display: grid; grid-template-columns: ${fotoGridCols}; gap: 16px; align-items: center; margin-bottom: 18px;">
           <!-- Foto o Logo -->
-          <div style="width: 100%; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background-color: transparent;">
-            <img src="${fotoSrc}" alt="Fotografía" style="width: 100%; height: 100%; object-fit: cover; object-position: center 25%;" crossorigin="anonymous" />
+          <div style="width: 100%; aspect-ratio: ${fotoAspectRatio}; border-radius: 16px; overflow: hidden; background-color: transparent;">
+            <img src="${fotoSrc}" alt="Fotografía" style="width: 100%; height: 100%; object-fit: cover; object-position: ${fotoObjectPosition};" crossorigin="anonymous" />
           </div>
 
           <!-- Datos Laterales Derechos (3 Bloques Idénticos a Branding) -->

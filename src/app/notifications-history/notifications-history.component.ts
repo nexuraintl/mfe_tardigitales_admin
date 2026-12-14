@@ -38,6 +38,7 @@ export class NotificationsHistoryComponent implements OnInit, OnDestroy {
   notificaciones: NotificationItem[] = [];
   currentError: AppError | null = null;
   successMsg: string = '';
+  alertType: 'success' | 'warning' = 'success';
   loading: boolean = false;
 
   // Filtros y Búsqueda
@@ -66,6 +67,7 @@ export class NotificationsHistoryComponent implements OnInit, OnDestroy {
     const navState = history.state;
     if (navState && navState.successMsg) {
       this.successMsg = navState.successMsg;
+      this.alertType = navState.alertType === 'warning' ? 'warning' : 'success';
     }
     this.cargarNotificaciones();
   }
@@ -91,6 +93,31 @@ export class NotificationsHistoryComponent implements OnInit, OnDestroy {
       });
   }
 
+  private parseDateToIso(fechaStr?: string): string {
+    if (!fechaStr) return '';
+    const dmy = fechaStr.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (dmy) {
+      const [, day, month, year] = dmy;
+      return `${year}-${month}-${day}`;
+    }
+    const iso = fechaStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) {
+      return `${iso[1]}-${iso[2]}-${iso[3]}`;
+    }
+    return '';
+  }
+
+  private parseDateToTimestamp(fechaStr?: string): number {
+    if (!fechaStr) return 0;
+    const dmy = fechaStr.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (dmy) {
+      const [, day, month, year, hour = '0', min = '0', sec = '0'] = dmy;
+      return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(min), Number(sec)).getTime();
+    }
+    const parsed = Date.parse(fechaStr.replace(' ', 'T'));
+    return isNaN(parsed) ? 0 : parsed;
+  }
+
   // Filtrado reactivo puro
   get filteredNotifications(): NotificationItem[] {
     return this.notificaciones.filter(n => {
@@ -106,9 +133,9 @@ export class NotificationsHistoryComponent implements OnInit, OnDestroy {
 
       let matchDate = true;
       if (this.dateFrom || this.dateTo) {
-        const nDateStr = n.fecha ? n.fecha.substring(0, 10) : '';
-        if (this.dateFrom && (!nDateStr || nDateStr < this.dateFrom)) matchDate = false;
-        if (this.dateTo && (!nDateStr || nDateStr > this.dateTo)) matchDate = false;
+        const nDateIso = this.parseDateToIso(n.fecha);
+        if (this.dateFrom && (!nDateIso || nDateIso < this.dateFrom)) matchDate = false;
+        if (this.dateTo && (!nDateIso || nDateIso > this.dateTo)) matchDate = false;
       }
 
       return matchSearch && matchChannel && matchStatus && matchDate;
@@ -121,6 +148,13 @@ export class NotificationsHistoryComponent implements OnInit, OnDestroy {
     const dir = this.sortDirection === 'asc' ? 1 : -1;
 
     return list.sort((a, b) => {
+      if (col === 'fecha') {
+        const tsA = this.parseDateToTimestamp(a.fecha);
+        const tsB = this.parseDateToTimestamp(b.fecha);
+        if (tsA !== tsB) return (tsA - tsB) * dir;
+        return ((a.id || 0) - (b.id || 0)) * dir;
+      }
+
       const valA = (a as any)[col];
       const valB = (b as any)[col];
 

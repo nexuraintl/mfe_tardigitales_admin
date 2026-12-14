@@ -348,11 +348,30 @@ export class FilterBuilderComponent implements OnInit, OnChanges {
       value = `${this.dateFrom}__${this.dateTo}`;
       displayValue = `${this.dateFrom} — ${this.dateTo}`;
     } else if (this.selectedColumnType === 'select') {
-      value = this.selectedValue;
       displayValue = this.selectedValue;
+      const colKey = (this.selectedColumn.key || '').toLowerCase();
+      if (colKey.includes('tipo')) {
+        const norm = this.selectedValue
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        const tipoMap: Record<string, string> = {
+          'primera vez': 'primeraVez',
+          'primera_vez': 'primeraVez',
+          'primeravez': 'primeraVez',
+          'duplicado': 'duplicado',
+          'sustitucion': 'sustitucion',
+          'modificacion': 'modificacion',
+          'renovacion': 'renovacion'
+        };
+        value = tipoMap[norm] || this.selectedValue;
+      } else {
+        value = this.selectedValue.toLowerCase();
+      }
     } else {
       const val = String(this.textValue ?? '').trim();
-      value = val;
+      value = val.toLowerCase();
       displayValue = val;
     }
 
@@ -361,7 +380,7 @@ export class FilterBuilderComponent implements OnInit, OnChanges {
       id: this.sequence,
       column: this.selectedColumn.key,
       columnLabel: formatCanonicalLabel(this.selectedColumn.label),
-      value: value.toLowerCase(),
+      value: value,
       displayValue: displayValue,
       dateFrom: this.dateFrom,
       dateTo: this.dateTo
