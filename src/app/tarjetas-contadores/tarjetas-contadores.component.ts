@@ -1031,21 +1031,7 @@ export class TarjetasContadoresComponent implements OnInit {
     this.http.post<any>(url, {}).subscribe({
       next: (res) => {
         this.regenerandoRowId = null;
-        if (res?.data) {
-          const item = res.data;
-          const idx = this.tarjetas.findIndex(r => r.id === t.id);
-          if (idx !== -1) {
-            this.tarjetas[idx] = {
-              ...this.tarjetas[idx],
-              fecha_emision: item.fecha_emision ?? this.tarjetas[idx].fecha_emision,
-              version_firma: Number(item.version_firma || this.tarjetas[idx].version_firma || 1),
-              hash_sha256: item.hash_sha256 ?? this.tarjetas[idx].hash_sha256,
-              estado_tarjeta: item.estado_tarjeta ?? this.tarjetas[idx].estado_tarjeta
-            };
-            this.tarjetas = [...this.tarjetas];
-          }
-        }
-        this.mensajeExito = res?.message || 'Credencial regenerada correctamente y correo de activación enviado.';
+        this.mensajeExito = res?.message || 'Correo de activación reenviado correctamente.';
         this.cdr.detectChanges();
       },
       error: (err) => {
