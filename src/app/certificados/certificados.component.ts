@@ -123,4 +123,68 @@ export class CertificadosComponent implements OnInit {
     this.holderType = 'todos';
     this.cargarCertificados();
   }
+
+  exportarCSV(): void {
+    this.mensajeExito = null;
+    this.mensajeError = null;
+
+    if (!this.certificados.length) {
+      this.mensajeError = 'No hay certificados disponibles para exportar con los filtros actuales.';
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        this.mensajeError = null;
+        this.cdr.detectChanges();
+      }, 4000);
+      return;
+    }
+
+    const separador = ';';
+    const csvValue = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    const cabeceras = [
+      'Tipo',
+      'Número de certificado',
+      'NIT / Número de documento',
+      'Nombre completo / Razón social',
+      'Tarjeta profesional / Código',
+      'Fecha de generación',
+      'Fecha de firma',
+      'Estado',
+      'Cantidad de antecedentes'
+    ];
+
+    const lineas = [
+      cabeceras.map(csvValue).join(separador),
+      ...this.certificados.map((cert) => [
+        csvValue(cert.type),
+        csvValue(cert.certificateNumber),
+        csvValue(cert.identifier),
+        csvValue(cert.holder),
+        csvValue(cert.type === 'Contador' ? (cert.professionalCard || '') : (cert.companyCode || '')),
+        csvValue(cert.generatedAt || ''),
+        csvValue(cert.signedAt || 'No disponible'),
+        csvValue(cert.status || ''),
+        csvValue(cert.antecedents?.length ?? 0)
+      ].join(separador))
+    ];
+
+    const csvContent = '\uFEFF' + lineas.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const fecha = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `certificados_${fecha}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+    this.mensajeExito = `Se exportaron ${this.certificados.length} certificado${this.certificados.length === 1 ? '' : 's'} en formato CSV.`;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      this.mensajeExito = null;
+      this.cdr.detectChanges();
+    }, 4000);
+  }
 }
