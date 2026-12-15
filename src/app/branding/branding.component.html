@@ -31,7 +31,7 @@
         <div class="branding-fields">
           <div class="branding-field full mb-3">
             <label for="brandingLogo" class="form-label fw-semibold text-secondary small mb-1">
-              Logo institucional (PNG, JPG, SVG - Máx. 300 KB) <span class="text-secondary">*</span>
+              Logo institucional (PNG, JPG, SVG, WEBP - Máx. 300 KB) <span class="text-secondary">*</span>
             </label>
 
             <!-- Previsualización sobria y moderna del logo seleccionado -->
@@ -58,7 +58,7 @@
               </button>
             </div>
 
-            <input type="file" id="brandingLogo" accept="image/png,image/jpeg,image/svg+xml"
+            <input type="file" id="brandingLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp,.webp"
               class="form-control form-control-sm" [class.is-invalid]="!!errorLogo" (change)="onLogoSelected($event)" />
             <nx-field-error [error]="errorLogo"></nx-field-error>
           </div>
@@ -66,7 +66,7 @@
           <!-- Campo: Patrón de Fondo -->
           <div class="branding-field full mb-3">
             <label for="brandingPatron" class="form-label fw-semibold text-secondary small mb-1">
-              Imagen de patrón de fondo (PNG, JPG, SVG - Máx. 3 MB) <span class="text-secondary">*</span>
+              Imagen de patrón de fondo (PNG, JPG, SVG, WEBP - Máx. 3 MB) <span class="text-secondary">*</span>
             </label>
 
             <!-- Previsualización del patrón seleccionado -->
@@ -93,7 +93,7 @@
               </button>
             </div>
 
-            <input type="file" id="brandingPatron" accept="image/png,image/jpeg,image/svg+xml"
+            <input type="file" id="brandingPatron" accept="image/png,image/jpeg,image/svg+xml,image/webp,.webp"
               class="form-control form-control-sm" [class.is-invalid]="!!errorPatron"
               (change)="onPatronSelected($event)" />
             <nx-field-error [error]="errorPatron"></nx-field-error>
@@ -130,7 +130,7 @@
           <!-- Campo: Logo para Impresión -->
           <div class="branding-field full mb-3">
             <label for="brandingLogoImpresion" class="form-label fw-semibold text-secondary small mb-1">
-              Logo para impresión (PNG, JPG, SVG - Máx. 300 KB) <span class="text-muted fw-normal"
+              Logo para impresión (PNG, JPG, SVG, WEBP - Máx. 300 KB) <span class="text-muted fw-normal"
                 style="font-size: 11px;">(Opcional)</span>
             </label>
 
@@ -158,7 +158,7 @@
               </button>
             </div>
 
-            <input type="file" id="brandingLogoImpresion" accept="image/png,image/jpeg,image/svg+xml"
+            <input type="file" id="brandingLogoImpresion" accept="image/png,image/jpeg,image/svg+xml,image/webp,.webp"
               class="form-control form-control-sm" [class.is-invalid]="!!errorLogoImpresion"
               (change)="onLogoImpresionSelected($event)" />
             <nx-field-error [error]="errorLogoImpresion"></nx-field-error>
@@ -167,7 +167,7 @@
           <!-- Campo: Patrón de Fondo para Impresión -->
           <div class="branding-field full mb-3">
             <label for="brandingPatronImpresion" class="form-label fw-semibold text-secondary small mb-1">
-              Patrón de fondo para impresión (PNG, JPG, SVG - Máx. 3 MB) <span class="text-muted fw-normal"
+              Patrón de fondo para impresión (PNG, JPG, SVG, WEBP - Máx. 3 MB) <span class="text-muted fw-normal"
                 style="font-size: 11px;">(Opcional)</span>
             </label>
 
@@ -195,7 +195,7 @@
               </button>
             </div>
 
-            <input type="file" id="brandingPatronImpresion" accept="image/png,image/jpeg,image/svg+xml"
+            <input type="file" id="brandingPatronImpresion" accept="image/png,image/jpeg,image/svg+xml,image/webp,.webp"
               class="form-control form-control-sm" [class.is-invalid]="!!errorPatronImpresion"
               (change)="onPatronImpresionSelected($event)" />
             <nx-field-error [error]="errorPatronImpresion"></nx-field-error>
