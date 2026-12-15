@@ -456,9 +456,9 @@ export class BrandingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) {
+    if (!this.isValidBrandingImageFile(file)) {
       event.target.value = '';
-      this.errorLogo = 'Seleccione un formato de imagen válido para el logo (PNG, JPG o SVG).';
+      this.errorLogo = 'Seleccione un formato de imagen válido para el logo (PNG, JPG, SVG o WEBP).';
       return;
     }
 
@@ -495,9 +495,9 @@ export class BrandingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) {
+    if (!this.isValidBrandingImageFile(file)) {
       event.target.value = '';
-      this.errorPatron = 'Seleccione un formato de imagen válido para el patrón de fondo (PNG, JPG o SVG).';
+      this.errorPatron = 'Seleccione un formato de imagen válido para el patrón de fondo (PNG, JPG, SVG o WEBP).';
       return;
     }
 
@@ -534,9 +534,9 @@ export class BrandingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) {
+    if (!this.isValidBrandingImageFile(file)) {
       event.target.value = '';
-      this.errorLogoImpresion = 'Seleccione un formato de imagen válido para el logo de impresión (PNG, JPG o SVG).';
+      this.errorLogoImpresion = 'Seleccione un formato de imagen válido para el logo de impresión (PNG, JPG, SVG o WEBP).';
       return;
     }
 
@@ -573,9 +573,9 @@ export class BrandingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) {
+    if (!this.isValidBrandingImageFile(file)) {
       event.target.value = '';
-      this.errorPatronImpresion = 'Seleccione un formato de imagen válido para el patrón de fondo de impresión (PNG, JPG o SVG).';
+      this.errorPatronImpresion = 'Seleccione un formato de imagen válido para el patrón de fondo de impresión (PNG, JPG, SVG o WEBP).';
       return;
     }
 
@@ -590,6 +590,15 @@ export class BrandingComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     };
     reader.readAsDataURL(file);
+  }
+
+  private isValidBrandingImageFile(file: File): boolean {
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
+    if (allowedTypes.includes(file.type)) {
+      return true;
+    }
+    const name = (file.name || '').toLowerCase();
+    return name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.svg') || name.endsWith('.webp');
   }
 
   quitarPatronImpresion(): void {
