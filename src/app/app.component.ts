@@ -77,7 +77,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     '/plantilla-activacion/contadores': 'Plantilla de activación — Contadores',
     '/plantilla-activacion/sociedades': 'Plantilla de activación — Sociedades',
     '/plantilla-activacion': 'Plantilla de activación',
-    '/auditoria': 'Auditoría API',
+    '/auditoria-movil': 'Auditoría móvil',
+    '/auditoria': 'Auditoría JCC',
     '/procesos-lotes': 'Gestión de colas y procesos en lote',
     '/usuarios': 'Usuarios',
     '/sin-permisos': 'Acceso restringido'
@@ -264,10 +265,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           ]
         },
         {
+          id: 'grupo-auditoria',
           label: 'Auditoría API',
           icon: 'fa fa-shield',
-          path: '/auditoria',
-          permission: PERMISSIONS.AUDITORIA_API_REG
+          children: [
+            {
+              label: 'Auditoría JCC',
+              icon: 'fa fa-exchange',
+              path: '/auditoria',
+              permission: PERMISSIONS.AUDITORIA_API_REG
+            },
+            {
+              label: 'Auditoría móvil',
+              icon: 'fa fa-mobile',
+              path: '/auditoria-movil',
+              permission: PERMISSIONS.AUDITORIA_API_REG
+            }
+          ]
         }
       ]
     }
