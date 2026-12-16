@@ -9,6 +9,7 @@ import { PlaceholderComponent } from './placeholder/placeholder.component';
 import { ValidadorQrComponent } from './validador-qr/validador-qr.component';
 import { CertificadosComponent } from './certificados/certificados.component';
 import { AuditoriaComponent } from './auditoria/auditoria.component';
+import { AuditoriaMovilComponent } from './auditoria-movil/auditoria-movil.component';
 import { BrandingComponent } from './branding/branding.component';
 import { BrandingInstitucionalComponent } from './branding-institucional/branding-institucional.component';
 import { ProcesosLotesComponent } from './procesos-lotes/procesos-lotes.component';
@@ -217,6 +218,12 @@ export const routes: Routes = [
   {
     path: 'auditoria',
     component: AuditoriaComponent,
+    canActivate: [authAndPermissionGuard],
+    data: { permission: PERMISSIONS.AUDITORIA_API_REG },
+  },
+  {
+    path: 'auditoria-movil',
+    component: AuditoriaMovilComponent,
     canActivate: [authAndPermissionGuard],
     data: { permission: PERMISSIONS.AUDITORIA_API_REG },
   },
