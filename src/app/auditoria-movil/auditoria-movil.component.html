@@ -36,7 +36,7 @@
           [(ngModel)]="filterFrom"
           (ngModelChange)="validarRangoFechas()"
         >
-        <nx-field-error [message]="dateRangeError" [visible]="!!dateRangeError"></nx-field-error>
+        <nx-field-error [error]="dateRangeError"></nx-field-error>
       </div>
 
       <!-- Hasta -->
