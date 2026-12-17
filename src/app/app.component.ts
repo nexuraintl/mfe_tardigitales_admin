@@ -279,7 +279,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
               label: 'Auditoría móvil',
               icon: 'fa fa-mobile',
               path: '/auditoria-movil',
-              permission: PERMISSIONS.AUDITORIA_API_REG
+              permission: PERMISSIONS.AUDITORIA_MOVIL_REG
             }
           ]
         }
@@ -595,7 +595,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         : [];
     } else if (cleanUrl.includes('certificados')) {
       this.primaryAction = null;
-      this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.CERT_LISTADO)
+      this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.CERT_EXPORTAR_CSV)
         ? [
           {
             id: 'exportar-csv',
@@ -603,6 +603,19 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             icon: 'fa fa-download',
             btnClass: 'btn btn-outline-secondary',
             action: () => this.activeComponent?.exportarCSV?.()
+          }
+        ]
+        : [];
+    } else if (cleanUrl.includes('auditoria-movil')) {
+      this.primaryAction = null;
+      this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.AUDITORIA_MOVIL_REG)
+        ? [
+          {
+            id: 'actualizar-auditoria',
+            label: 'Actualizar',
+            icon: 'fa fa-refresh',
+            btnClass: 'btn btn-outline-secondary',
+            action: () => this.activeComponent?.cargarAuditoria?.()
           }
         ]
         : [];
