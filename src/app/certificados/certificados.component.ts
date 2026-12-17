@@ -2,6 +2,8 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CertificadosService } from '../core/services/certificados.service';
+import { PermissionsService } from '../core/services/permissions.service';
+import { PERMISSIONS } from '../core/constants/permissions.constants';
 import { CertificadoItem, FiltroCertificados } from '../core/models/certificados.models';
 import { ModalDetalleCertificadoComponent } from './components/modal-detalle-certificado/modal-detalle-certificado.component';
 import { HasPermissionDirective } from '../shared/directives/has-permission.directive';
@@ -14,6 +16,7 @@ import { HasPermissionDirective } from '../shared/directives/has-permission.dire
 })
 export class CertificadosComponent implements OnInit {
   private certificadosService = inject(CertificadosService);
+  private permissionsService = inject(PermissionsService);
   private cdr = inject(ChangeDetectorRef);
 
   // Filtros
@@ -125,6 +128,9 @@ export class CertificadosComponent implements OnInit {
   }
 
   exportarCSV(): void {
+    if (!this.permissionsService.hasPermission(PERMISSIONS.CERT_EXPORTAR_CSV)) {
+      return;
+    }
     this.mensajeExito = null;
     this.mensajeError = null;
 
