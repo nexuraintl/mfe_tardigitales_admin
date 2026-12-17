@@ -141,6 +141,9 @@ export class TarjetasContadoresComponent implements OnInit {
   mensajeExito: string = '';
   mensajeError: string = '';
   tipoAlerta: 'warning' | 'danger' | 'error' | 'success' | 'info' = 'warning';
+  puedeConfirmarEmision: boolean = true;
+  avisoTransicion: string = '';
+  esTransicionTipo: boolean = false;
 
   // Branding de Credencial para Vista Previa
   brandingColorFondo: string = '#14275f';
@@ -901,6 +904,9 @@ export class TarjetasContadoresComponent implements OnInit {
     this.errorIdentificacion = '';
     this.mensajeError = '';
     this.mensajeExito = '';
+    this.puedeConfirmarEmision = true;
+    this.avisoTransicion = '';
+    this.esTransicionTipo = false;
 
     let hasError = false;
     if (!this.tipoSolicitud) {
@@ -946,6 +952,25 @@ export class TarjetasContadoresComponent implements OnInit {
               fecha_resolucion: item.fecha_resolucion ?? '',
               foto: item.foto ?? item.pdf ?? null
             };
+
+            const validacion = res?.validacion_existente;
+            if (validacion && validacion.encontrada) {
+              if (validacion.elegible) {
+                this.puedeConfirmarEmision = true;
+                this.esTransicionTipo = true;
+                this.avisoTransicion = `Esta tarjeta ya se encuentra registrada como ${validacion.tipo_actual_label || validacion.tipo_actual} (estado Activa). Al confirmar, pasará a ${validacion.tipo_destino_label || validacion.tipo_destino} y se actualizarán sus datos personales, fotografía y la última versión de firma publicada.`;
+              } else if (validacion.motivo === 'estado_no_activo') {
+                this.puedeConfirmarEmision = false;
+                this.esTransicionTipo = false;
+                this.tipoAlerta = 'warning';
+                this.mensajeError = `El registro ya existe como ${validacion.tipo_actual_label || validacion.tipo_actual} (estado: ${validacion.estado_actual || 'desconocido'}). Para actualizar a ${validacion.tipo_destino_label || validacion.tipo_destino} la tarjeta debe estar en estado Activa.`;
+              } else {
+                this.puedeConfirmarEmision = false;
+                this.esTransicionTipo = false;
+                this.tipoAlerta = 'warning';
+                this.mensajeError = 'El registro que intenta ingresar ya se encuentra registrado en el sistema.';
+              }
+            }
           } else {
             this.datosConsulta = null;
             this.tipoAlerta = 'warning';
