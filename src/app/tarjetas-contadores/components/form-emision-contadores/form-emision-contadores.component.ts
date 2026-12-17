@@ -84,6 +84,10 @@ import { NxFieldErrorComponent } from '../../../shared/components/field-error/fi
 
             <!-- Previsualización de Branding al consultar -->
             <div *ngIf="datosConsulta">
+              <div *ngIf="avisoTransicion" class="alert alert-info mb-3" role="alert">
+                <span class="fa fa-info-circle me-2"></span>{{ avisoTransicion }}
+              </div>
+
               <div class="branding-preview-card mb-4">
                 <app-tarjeta-credencial
                   tipo="contador"
@@ -95,9 +99,9 @@ import { NxFieldErrorComponent } from '../../../shared/components/field-error/fi
               </div>
 
               <!-- BOTÓN DE CONFIRMACIÓN -->
-              <div *ngIf="!mensajeExito" class="d-flex justify-content-end">
+              <div *ngIf="!mensajeExito && puedeConfirmar" class="d-flex justify-content-end">
                 <button type="button" id="individualIssueConfirm" class="btn btn-success px-4 py-2.5 fw-bold shadow-sm" (click)="confirmarEmision.emit()" [disabled]="loading">
-                  <span *ngIf="!loading"><span class="fa fa-check me-1"></span> Confirmar emisión</span>
+                  <span *ngIf="!loading"><span class="fa fa-check me-1"></span> {{ esTransicionTipo ? 'Confirmar actualización' : 'Confirmar emisión' }}</span>
                   <span *ngIf="loading"><span class="spinner-border spinner-border-sm me-1"></span> Procesando...</span>
                 </button>
               </div>
@@ -172,6 +176,9 @@ export class FormEmisionContadoresComponent {
   @Input() cargandoBusqueda: boolean = false;
   @Input() busquedaRealizada: boolean = false;
   @Input() datosConsulta: any = null;
+  @Input() puedeConfirmar: boolean = true;
+  @Input() avisoTransicion: string = '';
+  @Input() esTransicionTipo: boolean = false;
   @Input() mensajeError: string = '';
   @Output() mensajeErrorChange = new EventEmitter<string>();
   @Input() mensajeExito: string = '';
