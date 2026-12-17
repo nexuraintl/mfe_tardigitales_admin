@@ -225,7 +225,7 @@ export const routes: Routes = [
     path: 'auditoria-movil',
     component: AuditoriaMovilComponent,
     canActivate: [authAndPermissionGuard],
-    data: { permission: PERMISSIONS.AUDITORIA_API_REG },
+    data: { permission: PERMISSIONS.AUDITORIA_MOVIL_REG },
   },
   {
     path: 'procesos-lotes',
