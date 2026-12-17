@@ -1,15 +1,19 @@
 # Build + deploy de mfe_tardigitales_admin a Cloud Run.
 #
-# Se ejecuta directo desde Azure DevOps (gcloud builds submit, sin repo conectado a
-# Cloud Build, autenticado por WIF): ver azure-pipelines.yml y ci/deploy-cloudrun-wif.yml.
-# Ahi NO hay trigger, asi que el pipeline pasa por --substitutions TODO lo que este
-# archivo espera: REPO_NAME, COMMIT_SHA, _SERVICE_NAME, _AR_PROJECT_ID, _AR_REPOSITORY,
-# _DEPLOY_REGION y _TRIGGER_ID (ado-<BuildId>, queda como label del servicio).
+# Lo usan dos flujos:
+#  - PREPRODUCCION (master): .azure-pipeline.yml espeja la rama a GitHub (nexuraintl) y el
+#    trigger 'trigger-prem-mfetardigitales-notificaciones' de nexura-preproduccion-qa
+#    (us-east1) ejecuta este archivo. Ese trigger NO pasa substitutions: usa los valores
+#    por defecto de abajo, que por eso deben ser los de PREPRODUCCION.
+#  - PRODUCCION (main): Azure DevOps por WIF (gcloud builds submit, sin repo conectado a
+#    Cloud Build), ver .azure-pipeline.yml y ci/deploy-cloudrun-wif.yml. Ahi NO hay trigger,
+#    asi que el pipeline pasa por --substitutions TODO lo que este archivo espera:
+#    REPO_NAME, COMMIT_SHA, _SERVICE_NAME, _AR_HOSTNAME, _AR_PROJECT_ID, _AR_REPOSITORY,
+#    _DEPLOY_REGION y _TRIGGER_ID (ado-<BuildId>, queda como label del servicio).
 #
 # El deploy usa 'run services update --image' a proposito: solo cambia la imagen y las
-# labels, y conserva las variables de entorno, secretos, service account y escalado
-# (incluyendo --no-cpu-throttling y --no-allow-unauthenticated) ya configurados en el
-# servicio — nada sensible vive en este repo.
+# labels, y conserva las variables de entorno, secretos, service account, escalado y
+# permisos de acceso ya configurados en el servicio — nada sensible vive en este repo.
 #
 # REQUISITOS
 #  - El servicio de Cloud Run debe existir (este archivo hace 'services update').
@@ -55,14 +59,14 @@ steps:
 images:
   - '${_AR_HOSTNAME}/${_AR_PROJECT_ID}/${_AR_REPOSITORY}/${REPO_NAME}/${_SERVICE_NAME}:${COMMIT_SHA}'
 
-# Defaults = QA. Cuando se agregue PROD, el pipeline sobreescribe estos valores via
-# --substitutions (igual que ms_core_answercode).
+# Defaults = PREPRODUCCION: el trigger de nexura-preproduccion-qa no pasa substitutions.
+# Produccion (main, por WIF) sobreescribe todos estos valores desde el pipeline.
 substitutions:
-  _SERVICE_NAME: qam-sogas-liquidar
-  _AR_HOSTNAME: us-central1-docker.pkg.dev
+  _SERVICE_NAME: prem-mfetardigitales-notificaciones
+  _AR_HOSTNAME: us-east1-docker.pkg.dev
   _AR_PROJECT_ID: nexura-preproduccion-qa
   _AR_REPOSITORY: cloud-run-source-deploy
-  _DEPLOY_REGION: us-central1
+  _DEPLOY_REGION: us-east1
   _PLATFORM: managed
   _TRIGGER_ID: manual
 
@@ -73,6 +77,6 @@ options:
 tags:
   - gcp-cloud-build-deploy-cloud-run
   - gcp-cloud-build-deploy-cloud-run-managed
-  - ms-sogas-liquidar
+  - mfe-tardigitales-admin
 
 timeout: 1200s
