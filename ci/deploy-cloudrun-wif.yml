@@ -58,7 +58,7 @@ steps:
       gcloud builds submit \
         --config=cloudbuild.yaml \
         --gcs-source-staging-dir="gs://${{ parameters.projectId }}_cloudbuild/source" \
-        --substitutions="_SERVICE_NAME=${{ parameters.serviceName }},_AR_PROJECT_ID=${{ parameters.arProjectId }},_AR_REPOSITORY=${{ parameters.arRepository }},_DEPLOY_REGION=${{ parameters.region }},_TRIGGER_ID=ado-$(Build.BuildId),REPO_NAME=$(Build.Repository.Name),COMMIT_SHA=$(Build.SourceVersion)" \
+        --substitutions="_AR_HOSTNAME=${{ parameters.region }}-docker.pkg.dev,_SERVICE_NAME=${{ parameters.serviceName }},_AR_PROJECT_ID=${{ parameters.arProjectId }},_AR_REPOSITORY=${{ parameters.arRepository }},_DEPLOY_REGION=${{ parameters.region }},_TRIGGER_ID=ado-$(Build.BuildId),REPO_NAME=$(Build.Repository.Name),COMMIT_SHA=$(Build.SourceVersion)" \
         --service-account="projects/${{ parameters.projectId }}/serviceAccounts/${{ parameters.buildServiceAccount }}@${{ parameters.projectId }}.iam.gserviceaccount.com" \
         --project="${{ parameters.projectId }}"
     displayName: '[WIF] Build + deploy via cloudbuild.yaml (sin repo conectado)'
