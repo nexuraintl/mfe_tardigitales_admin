@@ -9,7 +9,7 @@ import { TarjetaPdfService } from '../core/services/tarjeta-pdf.service';
 import { API_BASE, CLIENT_ID } from '../core/config/api.config';
 import { NxAlertComponent } from '../shared/components/alert/alert.component';
 import { PHOTO_CARD_PATH, DEFAULT_AVATAR_PATH, getFotoContadorOrDefault } from '../core/constants/assets.constants';
-import { formatCanonicalLabel, formatTipoSolicitud } from '../core/constants/tarjetas.constants';
+import { formatCanonicalLabel, formatTipoSolicitud, normalizeTipoDocumentoCode } from '../core/constants/tarjetas.constants';
 
 import { TablaContadoresComponent } from './components/tabla-contadores/tabla-contadores.component';
 import { FormEmisionContadoresComponent } from './components/form-emision-contadores/form-emision-contadores.component';
@@ -382,8 +382,10 @@ export class TarjetasContadoresComponent implements OnInit {
               let label = formatCanonicalLabel(c.label);
               if (c.key === 'nit') {
                 label = 'NIT';
+              } else if (c.key === 'tipo_documento') {
+                label = 'Tipo documento';
               } else if (c.key === 'no_documento' || c.key === 'documento' || c.key === 'identificacion' || c.key === 'cedula') {
-                label = 'Cédula de ciudadanía';
+                label = 'Documento';
               } else if (c.key === 'fecha_registro' || c.key === 'fecha_radicacion') {
                 label = 'Fecha de radicación';
               } else if (c.key === 'fecha_activacion') {
@@ -399,6 +401,21 @@ export class TarjetasContadoresComponent implements OnInit {
                 tipo_dato: c.tipo_dato || 'string'
               };
             });
+            if (!this.dbColumns.some(c => c.key === 'tipo_documento')) {
+              const docIdx = this.dbColumns.findIndex(c => c.key === 'no_documento');
+              const tipoDocCol: TableColumn = {
+                key: 'tipo_documento',
+                label: 'Tipo documento',
+                visible: true,
+                es_filtrable: true,
+                tipo_dato: 'string'
+              };
+              if (docIdx >= 0) {
+                this.dbColumns.splice(docIdx, 0, tipoDocCol);
+              } else {
+                this.dbColumns.push(tipoDocCol);
+              }
+            }
             if (!this.dbColumns.some(c => c.key === 'fecha_activacion')) {
               this.dbColumns.push({
                 key: 'fecha_activacion',
@@ -438,8 +455,9 @@ export class TarjetasContadoresComponent implements OnInit {
           this.availableColumns.forEach(col => {
             col.label = formatCanonicalLabel(col.label);
             if (col.key === 'nit') col.label = 'NIT';
+            if (col.key === 'tipo_documento') col.label = 'Tipo documento';
             if (col.key === 'no_documento' || col.key === 'documento' || col.key === 'identificacion' || col.key === 'cedula') {
-              col.label = 'Cédula de ciudadanía';
+              col.label = 'Documento';
             }
             if (map.has(col.key)) {
               col.visible = !!map.get(col.key);
@@ -473,6 +491,8 @@ export class TarjetasContadoresComponent implements OnInit {
         if (f.dateTo) params += `&${f.column}_hasta=${encodeURIComponent(f.dateTo)}`;
       } else if (f.column === 'no_expd' || f.column === 'expediente') {
         params += `&filtro_expediente=${encodeURIComponent(f.value)}`;
+      } else if (f.column === 'tipo_documento') {
+        params += `&tipo_documento=${encodeURIComponent(f.value)}`;
       } else if (f.column === 'no_documento') {
         params += `&filtro_documento=${encodeURIComponent(f.value)}`;
       } else if (f.column === 'no_tarjeta') {
@@ -548,7 +568,7 @@ export class TarjetasContadoresComponent implements OnInit {
             nombres: item.nombres ?? '',
             primer_apellido: item.primer_apellido ?? '',
             segundo_apellido: item.segundo_apellido ?? '',
-            tipo_documento: item.tipo_documento ?? 'CC',
+            tipo_documento: normalizeTipoDocumentoCode(item.tipo_documento),
             no_documento: String(item.no_documento ?? ''),
             correo: item.correo ?? '',
             universidad: item.universidad ?? '',
@@ -586,7 +606,8 @@ export class TarjetasContadoresComponent implements OnInit {
     { key: 'no_expd', label: 'Expediente', tipo: 'number' },
     { key: 'tipo_asociado', label: 'Tipo', tipo: 'select', options: ['Primera vez', 'Duplicado', 'Sustitución'] },
     { key: 'fecha_emision', label: 'Fecha emisión', tipo: 'date' },
-    { key: 'no_documento', label: 'Cédula de ciudadanía', tipo: 'string' },
+    { key: 'tipo_documento', label: 'Tipo documento', tipo: 'select', options: ['CC', 'CE', 'PPT'] },
+    { key: 'no_documento', label: 'Documento', tipo: 'string' },
     { key: 'correo', label: 'Correo', tipo: 'string' },
     { key: 'universidad', label: 'Universidad', tipo: 'string' },
     { key: 'estado_tarjeta', label: 'Estado tarjeta', tipo: 'select', options: ['Activa', 'Cancelada', 'Fallecido', 'Emitida'] },
@@ -915,10 +936,10 @@ export class TarjetasContadoresComponent implements OnInit {
     }
     const identification = (this.nuevaIdentificacion || '').replace(/\D/g, '').trim();
     if (!identification) {
-      this.errorIdentificacion = 'Ingrese la cédula de ciudadanía.';
+      this.errorIdentificacion = 'Ingrese el documento.';
       hasError = true;
     } else if (identification.length < 3) {
-      this.errorIdentificacion = 'La cédula de ciudadanía debe contener al menos 3 dígitos.';
+      this.errorIdentificacion = 'El documento debe contener al menos 3 dígitos.';
       hasError = true;
     }
     if (hasError) {
@@ -941,6 +962,7 @@ export class TarjetasContadoresComponent implements OnInit {
 
             this.datosConsulta = {
               solicitante: nombres || '',
+              tipo_documento: normalizeTipoDocumentoCode(item.tipo_documento),
               documento: String(docNum),
               matricula: item.no_tarjeta ?? '',
               expediente: item.no_expd ?? '',
@@ -1123,7 +1145,7 @@ export class TarjetasContadoresComponent implements OnInit {
               nombres: item.nombres ?? '',
               primer_apellido: item.primer_apellido ?? '',
               segundo_apellido: item.segundo_apellido ?? '',
-              tipo_documento: item.tipo_documento ?? 'CC',
+              tipo_documento: normalizeTipoDocumentoCode(item.tipo_documento),
               no_documento: String(item.no_documento ?? ''),
               correo: item.correo ?? '',
               universidad: item.universidad ?? '',
@@ -1265,7 +1287,7 @@ export class TarjetasContadoresComponent implements OnInit {
           nombres: item.nombres ?? '',
           primer_apellido: item.primer_apellido ?? '',
           segundo_apellido: item.segundo_apellido ?? '',
-          tipo_documento: item.tipo_documento ?? 'CC',
+          tipo_documento: normalizeTipoDocumentoCode(item.tipo_documento),
           no_documento: String(item.no_documento ?? ''),
           correo: item.correo ?? '',
           universidad: item.universidad ?? '',
@@ -1294,6 +1316,9 @@ export class TarjetasContadoresComponent implements OnInit {
               }
               if (f.column === 'no_expd' || f.column === 'expediente') {
                 return String(val || '') === f.value;
+              }
+              if (f.column === 'tipo_documento') {
+                return String(val || '').toUpperCase() === f.value.toUpperCase();
               }
               if (f.column === 'estado_tarjeta') {
                 return String(val || '').toLowerCase() === f.value.toLowerCase();

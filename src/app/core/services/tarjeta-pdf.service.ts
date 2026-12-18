@@ -5,6 +5,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import * as QRCode from 'qrcode';
 import { API_BASE, CLIENT_ID } from '../config/api.config';
+import { formatTipoDocumentoLabel } from '../constants/tarjetas.constants';
 
 export interface TarjetaPdfData {
   id?: number | string;
@@ -16,6 +17,7 @@ export interface TarjetaPdfData {
   no_expd?: string | number;
   nombre_completo?: string;
   razon_social?: string;
+  tipo_documento?: string;
   no_documento?: string;
   nit?: string;
   universidad?: string;
@@ -278,9 +280,9 @@ export class TarjetaPdfService {
     const labelTitular = isSociedad ? 'Razón social' : 'Nombre';
     const valorTitular = limpiar(isSociedad ? datos.razon_social : datos.nombre_completo) || sinDato;
 
-    const labelDocumento = isSociedad ? 'NIT' : 'Cédula de ciudadanía';
+    const labelDocumento = isSociedad ? 'NIT' : formatTipoDocumentoLabel(datos.tipo_documento);
     const rawDoc = isSociedad ? datos.nit : datos.no_documento;
-    const valorDocumento = limpiar(String(rawDoc || '').replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '')) || sinDato;
+    const valorDocumento = limpiar(String(rawDoc || '').replace(/^(CC|C\.C\.|NIT|CE|C\.E\.|PPT|TI|PASAPORTE)\s*:?\s*/i, '')) || sinDato;
 
     const labelExtra = isSociedad ? 'Tipo de registro' : 'Institución de educación superior';
     const valorExtra = limpiar(
