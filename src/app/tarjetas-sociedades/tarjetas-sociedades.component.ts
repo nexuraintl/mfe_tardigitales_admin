@@ -937,7 +937,11 @@ export class TarjetasSociedadesComponent implements OnInit {
               if (validacion.elegible) {
                 this.puedeConfirmarEmision = true;
                 this.esTransicionTipo = true;
-                this.avisoTransicion = `Esta tarjeta ya se encuentra registrada como ${validacion.tipo_actual_label || validacion.tipo_actual} (estado Activa). Al confirmar, pasará a ${validacion.tipo_destino_label || validacion.tipo_destino} y se actualizarán sus datos personales, logo y la última versión de firma publicada.`;
+                const tipoActualLbl = validacion.tipo_actual_label || validacion.tipo_actual;
+                const tipoDestinoLbl = validacion.tipo_destino_label || validacion.tipo_destino;
+                this.avisoTransicion = validacion.tipo_actual === validacion.tipo_destino
+                  ? `Esta tarjeta ya se encuentra registrada como ${tipoActualLbl} (estado Activa). Al confirmar, se registrará un nuevo ${tipoDestinoLbl} y se actualizarán sus datos personales, logo y la última versión de firma publicada.`
+                  : `Esta tarjeta ya se encuentra registrada como ${tipoActualLbl} (estado Activa). Al confirmar, pasará a ${tipoDestinoLbl} y se actualizarán sus datos personales, logo y la última versión de firma publicada.`;
               } else if (validacion.motivo === 'estado_no_activo') {
                 this.puedeConfirmarEmision = false;
                 this.esTransicionTipo = false;
