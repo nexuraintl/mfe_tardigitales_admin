@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, inject, OnChanges, OnDestroy, Renderer2 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { formatTipoDocumentoLabel, normalizeTipoDocumentoCode } from '../../../core/constants/tarjetas.constants';
 
 export type EstadoModalActualizarDatos = 'confirm' | 'loading' | 'success' | 'not_found' | 'error';
 
@@ -67,7 +68,7 @@ export interface AuditoriaActualizacionDatos {
                   <span class="resumen-valor fw-semibold text-dark">{{ titularNombre }}</span>
                 </div>
                 <div class="resumen-fila border-bottom">
-                  <span class="resumen-etiqueta text-secondary">{{ isSociedades ? 'NIT' : 'Cédula de ciudadanía' }}</span>
+                  <span class="resumen-etiqueta text-secondary">{{ isSociedades ? 'NIT' : titularTipoDocumentoLabel }}</span>
                   <span class="resumen-valor fw-semibold text-dark">{{ titularDocumento }}</span>
                 </div>
                 <div class="resumen-fila">
@@ -94,7 +95,7 @@ export interface AuditoriaActualizacionDatos {
             <!-- 3. ACTUALIZACIÓN EXITOSA (Prototipo 5) -->
             <ng-container *ngIf="estado === 'success'">
               <p class="text-dark mb-2">
-                Los datos personales de <strong>{{ titularNombre }}</strong> ({{ isSociedades ? 'NIT' : 'CC' }} {{ titularDocumento }}) fueron actualizados correctamente con la información de MYJCC.
+                Los datos personales de <strong>{{ titularNombre }}</strong> ({{ isSociedades ? 'NIT' : titularTipoDocumentoCodigo }} {{ titularDocumento }}) fueron actualizados correctamente con la información de MYJCC.
               </p>
               <div class="text-muted small mt-2" *ngIf="auditoria">
                 Fecha: {{ auditoria.fecha }} · Usuario: {{ auditoria.usuario }} · IP: {{ auditoria.ip }}
@@ -106,7 +107,7 @@ export interface AuditoriaActualizacionDatos {
               <p class="text-dark mb-0">
                 No se encontró información en MYJCC para {{ isSociedades ? 'la' : 'el' }}
                 <strong>{{ isSociedades ? 'Sociedad' : 'Contador público' }}</strong> con
-                {{ isSociedades ? 'NIT' : 'cédula de ciudadanía' }} <strong>{{ titularDocumento }}</strong>.
+                {{ isSociedades ? 'NIT' : titularTipoDocumentoCodigo }} <strong>{{ titularDocumento }}</strong>.
                 No se realizó ningún cambio en los datos del registro.
               </p>
             </ng-container>
@@ -260,6 +261,14 @@ export class ModalActualizarDatosComponent implements OnChanges, OnDestroy {
       [this.registro.nombres, this.registro.primer_apellido, this.registro.segundo_apellido].filter(Boolean).join(' ').trim() ||
       '-'
     );
+  }
+
+  get titularTipoDocumentoLabel(): string {
+    return formatTipoDocumentoLabel(this.registro?.tipo_documento);
+  }
+
+  get titularTipoDocumentoCodigo(): string {
+    return normalizeTipoDocumentoCode(this.registro?.tipo_documento);
   }
 
   get titularDocumento(): string {

@@ -63,6 +63,7 @@ export const CANONICAL_ACRONYMS: readonly string[] = [
   'PDF',
   'CC',
   'CE',
+  'PPT',
   'TI',
   'ID',
   'CSV',
@@ -85,5 +86,37 @@ export function formatCanonicalLabel(text?: string | null): string {
   if (!trimmed) return '';
 
   return trimmed.replace(ACRONYM_REGEX, (match) => match.toUpperCase());
+}
+
+/**
+ * Normaliza el código de tipo de documento de contadores (CC, CE, PPT, etc.).
+ */
+export function normalizeTipoDocumentoCode(val?: string | null): string {
+  const raw = String(val ?? '').trim().toUpperCase();
+  if (!raw) return 'CC';
+  if (raw === 'CE' || raw === 'C.E.' || raw.includes('EXTRANJER')) {
+    return 'CE';
+  }
+  if (raw === 'PPT' || raw.includes('PPT')) {
+    return 'PPT';
+  }
+  if (raw === 'CC' || raw === 'C.C.' || raw.includes('CIUDADAN') || raw === 'CEDULA' || raw === 'CÉDULA') {
+    return 'CC';
+  }
+  return raw;
+}
+
+/**
+ * Retorna la etiqueta legible para el tipo de documento en credencial visual, PDF y vistas de detalle.
+ * - CC -> Cédula de ciudadanía
+ * - CE -> Cédula de extranjería
+ * - PPT -> PPT
+ */
+export function formatTipoDocumentoLabel(val?: string | null): string {
+  const code = normalizeTipoDocumentoCode(val);
+  if (code === 'CE') return 'Cédula de extranjería';
+  if (code === 'PPT') return 'PPT';
+  if (code === 'CC') return 'Cédula de ciudadanía';
+  return code;
 }
 
