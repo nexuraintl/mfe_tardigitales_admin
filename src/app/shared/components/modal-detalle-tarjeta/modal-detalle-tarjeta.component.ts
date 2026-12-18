@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, inject, OnChanges, OnDestroy, Renderer2 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { formatTipoSolicitud, getEstadoTarjetaBadgeClass } from '../../../core/constants/tarjetas.constants';
+import { formatTipoSolicitud, getEstadoTarjetaBadgeClass, formatTipoDocumentoLabel, normalizeTipoDocumentoCode } from '../../../core/constants/tarjetas.constants';
 import { TarjetaCredencialComponent, CredencialDatos, CredencialBranding } from '../tarjeta-credencial/tarjeta-credencial.component';
 import { TarjetaPdfService } from '../../../core/services/tarjeta-pdf.service';
 import { PermissionsService } from '../../../core/services/permissions.service';
@@ -43,7 +43,7 @@ import { TarjetaPermissionScope } from '../../../core/constants/permissions.cons
                   </span>
                 </div>
                 <div class="small text-secondary mb-1">
-                  <span class="fw-semibold text-dark me-2">{{ isSociedades ? 'NIT:' : 'Cédula de ciudadanía:' }}</span>
+                  <span class="fw-semibold text-dark me-2">{{ isSociedades ? 'NIT:' : (labelDocumentoContador + ':') }}</span>
                   <span>{{ isSociedades ? nitVal : documentoContadorVal }}</span>
                 </div>
                 <div class="small text-muted" style="font-size: 11px;">
@@ -83,7 +83,12 @@ import { TarjetaPermissionScope } from '../../../core/constants/permissions.cons
                   </div>
 
                   <div class="col-md-6">
-                    <label class="form-label text-muted small fw-semibold mb-0.5 d-block" style="font-size: 11px;">Cédula de ciudadanía</label>
+                    <label class="form-label text-muted small fw-semibold mb-0.5 d-block" style="font-size: 11px;">Tipo documento</label>
+                    <div class="fw-semibold text-dark" style="font-size: 13px;">{{ tipoDocumentoCodigoVal }}</div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label text-muted small fw-semibold mb-0.5 d-block" style="font-size: 11px;">Documento</label>
                     <div class="fw-semibold text-dark" style="font-size: 13px;">{{ documentoContadorVal }}</div>
                   </div>
 
@@ -425,6 +430,7 @@ export class ModalDetalleTarjetaComponent implements OnChanges, OnDestroy {
         no_expd: this.selectedTarjeta.no_expd,
         nombre_completo: this.nombreCompletoVal !== '-' ? this.nombreCompletoVal : undefined,
         razon_social: this.razonSocialVal !== '-' ? this.razonSocialVal : undefined,
+        tipo_documento: this.selectedTarjeta.tipo_documento || undefined,
         no_documento: this.documentoContadorVal !== '-' ? this.documentoContadorVal : undefined,
         nit: this.nitVal !== '-' ? this.nitVal : undefined,
         universidad: this.isSociedades
@@ -480,6 +486,14 @@ export class ModalDetalleTarjetaComponent implements OnChanges, OnDestroy {
   get razonSocialVal(): string {
     if (!this.selectedTarjeta) return '-';
     return this.selectedTarjeta.razon_social || '-';
+  }
+
+  get labelDocumentoContador(): string {
+    return formatTipoDocumentoLabel(this.selectedTarjeta?.tipo_documento);
+  }
+
+  get tipoDocumentoCodigoVal(): string {
+    return normalizeTipoDocumentoCode(this.selectedTarjeta?.tipo_documento);
   }
 
   get documentoContadorVal(): string {
@@ -547,6 +561,7 @@ export class ModalDetalleTarjetaComponent implements OnChanges, OnDestroy {
       resolucion: this.selectedTarjeta.resolucion || '',
       expediente: this.expedienteVal,
       solicitante: this.solicitanteVal,
+      tipo_documento: this.selectedTarjeta.tipo_documento,
       documento: this.documentoVal,
       tipo_sociedad: this.selectedTarjeta.tipo_sociedad || undefined,
       universidad: this.isSociedades

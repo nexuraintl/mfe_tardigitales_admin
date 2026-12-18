@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TarjetaContador } from '../../tarjetas-contadores.component';
+import { formatTipoDocumentoLabel } from '../../../core/constants/tarjetas.constants';
 
 @Component({
   selector: 'app-historial-contadores',
@@ -27,7 +28,7 @@ import { TarjetaContador } from '../../tarjetas-contadores.component';
             </div>
 
             <div class="d-flex flex-wrap gap-3 text-secondary small" style="font-size: 12px;">
-              <span>Cédula de ciudadanía: <strong class="text-dark">{{ selectedTarjeta.no_documento }}</strong></span>
+              <span>{{ labelDocumento }}: <strong class="text-dark">{{ selectedTarjeta.no_documento }}</strong></span>
               <span>Expediente: <strong class="text-dark">{{ selectedTarjeta.no_expd }}</strong></span>
               <span *ngIf="selectedTarjeta.correo">Correo: <strong class="text-dark text-break">{{ selectedTarjeta.correo }}</strong></span>
               <span>Fecha emisión: <strong class="text-dark">{{ getFechaEmisionFn() }}</strong></span>
@@ -153,6 +154,9 @@ import { TarjetaContador } from '../../tarjetas-contadores.component';
   `
 })
 export class HistorialContadoresComponent {
+  get labelDocumento(): string {
+    return formatTipoDocumentoLabel(this.selectedTarjeta?.tipo_documento);
+  }
   @Input() selectedTarjeta: TarjetaContador | null = null;
   @Input() selectedTarjetaHistorial: any = null;
   @Input() getFotoUrlFn!: (url?: string | null) => string;
