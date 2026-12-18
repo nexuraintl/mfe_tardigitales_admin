@@ -1,5 +1,6 @@
 import { Component, Input, ElementRef, ViewChild, AfterViewInit, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { formatTipoDocumentoLabel } from '../../../core/constants/tarjetas.constants';
 
 export interface CredencialDatos {
   no_tarjeta?: string;
@@ -12,6 +13,7 @@ export interface CredencialDatos {
   nombre_completo?: string;
   razon_social?: string;
   solicitante?: string;
+  tipo_documento?: string;
   no_documento?: string;
   nit?: string;
   documento?: string;
@@ -413,10 +415,15 @@ export class TarjetaCredencialComponent implements AfterViewInit, OnDestroy, OnC
     return this.textoSinDato;
   }
 
+  get labelDocumento(): string {
+    if (this.tipo === 'sociedad') return 'NIT';
+    return formatTipoDocumentoLabel(this.datos?.tipo_documento);
+  }
+
   get valorDocumento(): string {
     if (this.datos && ('no_documento' in this.datos || 'nit' in this.datos || 'documento' in this.datos)) {
       const raw = this.datos?.no_documento || this.datos?.nit || this.datos?.documento || '';
-      const clean = String(raw).replace(/^(CC|C\.C\.|NIT|CE|TI|PASAPORTE)\s*:?\s*/i, '').trim();
+      const clean = String(raw).replace(/^(CC|C\.C\.|NIT|CE|C\.E\.|PPT|TI|PASAPORTE)\s*:?\s*/i, '').trim();
       if (clean !== '' && clean !== '-') {
         return clean;
       }
