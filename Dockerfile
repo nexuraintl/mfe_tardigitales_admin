@@ -24,6 +24,12 @@ COPY --from=build --chown=nginx:nginx /app/dist/jcc-portal/browser /usr/share/ng
 # Copiar configuración personalizada de Nginx
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Script de arranque para generar runtime-config.json desde variables de entorno (DB_GESTION_CLIENT_ID / CLIENT_ID)
+USER root
+COPY docker-entrypoint/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-runtime-config.sh && chmod +x /docker-entrypoint.d/40-runtime-config.sh && chown nginx:nginx /usr/share/nginx/html
+USER nginx
+
 # Cloud Run enruta al puerto 8080 por defecto
 EXPOSE 8080
 

@@ -11,6 +11,7 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      - DB_GESTION_CLIENT_ID=20060
     networks:
       - angular-network
       - local-gateway_default
