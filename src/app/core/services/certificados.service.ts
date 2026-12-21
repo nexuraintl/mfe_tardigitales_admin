@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { CertificadoItem, FiltroCertificados } from '../models/certificados.models';
-import { API_BASE, CLIENT_ID } from '../config/api.config';
+import { API_BASE, getClientId } from '../config/api.config';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +17,7 @@ export class CertificadosService {
    */
   getCertificados(filtros?: FiltroCertificados): Observable<CertificadoItem[]> {
     let params = new HttpParams()
-      .set('client_id', (CLIENT_ID || 20001).toString())
+      .set('client_id', String(getClientId()))
       .set('_t', Date.now().toString());
 
     if (filtros?.search && filtros.search.trim()) {
@@ -47,7 +47,7 @@ export class CertificadosService {
    * Obtiene el detalle real de un certificado por número de certificado desde el Microservicio.
    */
   getCertificadoPorId(nCertificado: string): Observable<CertificadoItem | undefined> {
-    const params = new HttpParams().set('client_id', (CLIENT_ID || 20001).toString());
+    const params = new HttpParams().set('client_id', String(getClientId()));
     return this.http.get<any>(`${this.baseUrl}/${nCertificado}`, { params }).pipe(
       map((res: any) => {
         if (res && res.certificateNumber) return res;
@@ -65,7 +65,7 @@ export class CertificadosService {
    * Descarga el flujo binario del PDF oficial del certificado generado por el backend.
    */
   descargarCertificadoPdf(nCertificado: string): Observable<Blob> {
-    const params = new HttpParams().set('client_id', (CLIENT_ID || 20001).toString());
+    const params = new HttpParams().set('client_id', String(getClientId()));
     return this.http.get(`${this.baseUrl}/${nCertificado}/pdf`, {
       params,
       responseType: 'blob'

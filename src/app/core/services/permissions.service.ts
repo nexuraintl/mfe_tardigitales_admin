@@ -3,11 +3,11 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import {
-  AUTH_CLIENT_ID,
   AUTH_LOGIN_REDIRECT_URL,
   AUTH_MODULE,
   AUTH_PERMISSIONS_URL,
   AUTH_SESSION_URL,
+  getClientId,
 } from '../config/api.config';
 import {
   ALL_MODULE_PERMISSIONS,
@@ -157,7 +157,10 @@ export class PermissionsService {
           this._user.set(sessionRes.user || null);
           this._modules.set(mods);
 
-          const permsUrl = `${AUTH_PERMISSIONS_URL}?client_id=${AUTH_CLIENT_ID}&uid=${encodeURIComponent(
+          const resolvedClientId = getClientId() || Number(sessionRes?.user?.cliente || 0);
+          const permsUrl = `${AUTH_PERMISSIONS_URL}?client_id=${encodeURIComponent(
+            String(resolvedClientId)
+          )}&uid=${encodeURIComponent(
             String(uid)
           )}&modulo=${encodeURIComponent(AUTH_MODULE)}`;
 
