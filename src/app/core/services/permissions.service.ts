@@ -1,8 +1,9 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import {
+  API_BASE,
   AUTH_LOGIN_REDIRECT_URL,
   AUTH_MODULE,
   AUTH_PERMISSIONS_URL,
@@ -75,6 +76,7 @@ export class PermissionsService {
   private readonly _user = signal<SessionUser | null>(null);
   private readonly _modules = signal<Record<string, SessionModuleInfo>>({});
   private readonly _rawPermissions = signal<Set<string>>(new Set<string>());
+  private readonly _isDevUser = signal<boolean>(false);
   private readonly _manualRevoked = signal<Set<string>>(
     new Set<string>(MANUAL_PERMISSION_CONFIG.manuallyRevokedPermissions)
   );
@@ -91,6 +93,7 @@ export class PermissionsService {
   public readonly uid = this._uid.asReadonly();
   public readonly user = this._user.asReadonly();
   public readonly modules = this._modules.asReadonly();
+  public readonly isDevUser = this._isDevUser.asReadonly();
 
   /** Conjunto efectivo de permisos tras aplicar concesiones y revocaciones manuales */
   public readonly effectivePermissions = computed<ReadonlySet<string>>(() => {
@@ -164,26 +167,46 @@ export class PermissionsService {
             String(uid)
           )}&modulo=${encodeURIComponent(AUTH_MODULE)}`;
 
-          return this.http
+          const devAccessUrl = `${API_BASE}/colas/configuracion?scope=dev_access&client_id=${encodeURIComponent(
+            String(resolvedClientId)
+          )}`;
+
+          const perms$ = this.http
             .get<CorePermissionsResponse>(permsUrl, { withCredentials: true })
             .pipe(
-              map((permRes) => {
-                const permsList = Array.isArray(permRes?.permissions) ? permRes.permissions : [];
-                this._rawPermissions.set(new Set<string>(permsList));
-                this._initialized.set(true);
-                return true;
-              }),
+              map((permRes) => ({
+                ok: true as const,
+                unauthenticated: false,
+                permissions: Array.isArray(permRes?.permissions) ? permRes.permissions : [],
+              })),
               catchError((permErr: HttpErrorResponse) => {
                 console.error('[PermissionsService] Error al consultar permisos granulares:', permErr);
                 if (permErr.status === 401 || permErr.status === 403) {
-                  this.handleUnauthenticated();
-                  return of(false);
+                  return of({ ok: false as const, unauthenticated: true, permissions: [] as string[] });
                 }
-                this._rawPermissions.set(new Set<string>());
-                this._initialized.set(true);
-                return of(true);
+                return of({ ok: true as const, unauthenticated: false, permissions: [] as string[] });
               })
             );
+
+          const devAccess$ = this.http
+            .get<{ status?: string; data?: { is_dev?: boolean } }>(devAccessUrl, { withCredentials: true })
+            .pipe(
+              map((res) => res?.data?.is_dev === true),
+              catchError(() => of(false))
+            );
+
+          return forkJoin({ perms: perms$, isDev: devAccess$ }).pipe(
+            map(({ perms, isDev }) => {
+              if (perms.unauthenticated) {
+                this.handleUnauthenticated();
+                return false;
+              }
+              this._rawPermissions.set(new Set<string>(perms.permissions));
+              this._isDevUser.set(isDev);
+              this._initialized.set(true);
+              return true;
+            })
+          );
         }),
         catchError((err: HttpErrorResponse) => {
           // En entorno local donde /apig/core aún no está montado (HTTP 404 en local-jcc / localhost),
@@ -216,6 +239,26 @@ export class PermissionsService {
     this._initialized.set(false);
     this.initRequest$ = null;
     return this.ensureInitialized();
+  }
+
+  /**
+   * Revalida únicamente si el usuario actual continúa autorizado en `CORREOS_DESARROLLO`.
+   */
+  public refreshDevAccess(): Observable<boolean> {
+    const resolvedClientId = getClientId() || Number(this._user()?.cliente || 0);
+    const devAccessUrl = `${API_BASE}/colas/configuracion?scope=dev_access&client_id=${encodeURIComponent(
+      String(resolvedClientId)
+    )}`;
+    return this.http
+      .get<{ status?: string; data?: { is_dev?: boolean } }>(devAccessUrl, { withCredentials: true })
+      .pipe(
+        map((res) => res?.data?.is_dev === true),
+        tap((isDev) => this._isDevUser.set(isDev)),
+        catchError(() => {
+          this._isDevUser.set(false);
+          return of(false);
+        })
+      );
   }
 
   /**
@@ -449,6 +492,9 @@ export class PermissionsService {
   }
 
   private isMenuItemAllowed(item: MenuItem): boolean {
+    if (item.devOnly && !this._isDevUser()) {
+      return false;
+    }
     if (item.permission) {
       return this.hasPermission(item.permission);
     }
@@ -527,6 +573,7 @@ export class PermissionsService {
     this._uid.set(null);
     this._user.set(null);
     this._rawPermissions.set(new Set<string>());
+    this._isDevUser.set(false);
     this._initialized.set(true);
     this.redirectToAdminLogin();
   }
