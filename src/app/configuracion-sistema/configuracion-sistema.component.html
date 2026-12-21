@@ -1,0 +1,280 @@
+<div class="container-fluid px-0">
+  <nx-alert
+    *ngIf="alertMessage"
+    [type]="alertType"
+    [message]="alertMessage"
+    (onClose)="clearAlert()"
+  ></nx-alert>
+
+  <!-- Panel principal de variables -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <h5 class="card-title mb-0">Variables de configuración</h5>
+      <div class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="loading"
+          (click)="loadConfig()"
+        >
+          <span class="fa fa-refresh me-1" [class.fa-spin]="loading"></span>
+          Recargar
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          (click)="openCreateModal()"
+        >
+          <span class="fa fa-plus me-1"></span>
+          Nueva variable
+        </button>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-5 col-lg-4">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            placeholder="Buscar por nombre o valor..."
+            [(ngModel)]="searchTerm"
+          />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Valor</th>
+              <th class="text-center">Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="loading">
+              <td colspan="4" class="text-center py-4 text-muted">
+                <span class="fa fa-spinner fa-spin me-2"></span>
+                Cargando variables de configuración...
+              </td>
+            </tr>
+
+            <tr *ngIf="!loading && regularItems.length === 0">
+              <td colspan="4" class="text-center py-4 text-muted">
+                No se encontraron variables registradas.
+              </td>
+            </tr>
+
+            <tr *ngFor="let item of regularItems">
+              <td class="fw-semibold text-nowrap">
+                <code>{{ item.variable }}</code>
+              </td>
+              <td class="config-value-cell">
+                <ng-container *ngIf="item.is_encrypted; else plainValue">
+                  <span class="badge bg-secondary-subtle text-secondary me-2">
+                    <span class="fa fa-lock me-1"></span>
+                    Cifrado
+                  </span>
+                  <span class="text-muted">••••••••</span>
+                </ng-container>
+                <ng-template #plainValue>
+                  <span class="config-value-text" [title]="item.valor">{{ item.valor || '—' }}</span>
+                </ng-template>
+              </td>
+              <td class="text-center">
+                <span
+                  class="badge"
+                  [ngClass]="item.activo ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
+                >
+                  {{ item.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="openEditModal(item)"
+                >
+                  <span class="fa fa-pencil me-1"></span>
+                  Editar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección colapsada por defecto para CORREOS_DESARROLLO -->
+  <div class="card shadow-sm">
+    <div
+      class="card-header d-flex align-items-center justify-content-between dev-emails-toggle"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="devEmailsExpanded"
+      (click)="toggleDevEmailsPanel()"
+      (keydown.enter)="toggleDevEmailsPanel()"
+      (keydown.space)="$event.preventDefault(); toggleDevEmailsPanel()"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <span class="fa fa-shield text-warning"></span>
+        <h5 class="card-title mb-0">Correos autorizados de desarrollo</h5>
+        <span class="badge bg-secondary-subtle text-secondary">
+          {{ devEmailsExpanded ? 'Desplegado' : 'Oculto' }}
+        </span>
+      </div>
+      <span
+        class="fa text-muted"
+        [ngClass]="devEmailsExpanded ? 'fa-chevron-up' : 'fa-chevron-down'"
+      ></span>
+    </div>
+
+    <div class="card-body" *ngIf="devEmailsExpanded">
+      <nx-alert
+        type="warning"
+        [dismissible]="false"
+        [autoScroll]="false"
+        title="Advertencia de acceso"
+        message="Si retira un correo de esta lista, esa persona perderá de inmediato el acceso a este panel y al monitor de colas y lotes. Si retira su propio correo, no podrá volver a ingresar a estos paneles sin actualización directa en base de datos."
+      ></nx-alert>
+
+      <div class="mb-3">
+        <label for="devEmailsInput" class="form-label">
+          Correos autorizados (separados por punto y coma ;)
+        </label>
+        <textarea
+          id="devEmailsInput"
+          class="form-control"
+          rows="2"
+          [(ngModel)]="devEmailsValue"
+          (ngModelChange)="onDevEmailsInputChange()"
+          [class.is-invalid]="!!devEmailsError"
+          placeholder="usuario1@entidad.com;usuario2@entidad.com"
+        ></textarea>
+        <nx-field-error [error]="devEmailsError"></nx-field-error>
+      </div>
+
+      <div class="form-check mb-3" *ngIf="isRemovingSelf">
+        <input
+          id="confirmSelfRemoval"
+          type="checkbox"
+          class="form-check-input"
+          [(ngModel)]="confirmSelfRemoval"
+          (ngModelChange)="devEmailsError = ''"
+        />
+        <label for="confirmSelfRemoval" class="form-check-label text-danger fw-semibold">
+          Confirmo que estoy retirando mi propio correo ({{ currentUserEmail }}) y perderé el acceso a estos paneles.
+        </label>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <button
+          type="button"
+          class="btn btn-warning btn-sm"
+          [disabled]="savingDevEmails || !devEmailsDirty"
+          (click)="saveDevEmails()"
+        >
+          <span *ngIf="savingDevEmails" class="fa fa-spinner fa-spin me-1"></span>
+          Guardar correos
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de creación / edición de variable -->
+<div class="config-modal-backdrop" *ngIf="modalOpen" (click)="closeModal()">
+  <div class="config-modal-dialog card shadow" (click)="$event.stopPropagation()">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <h5 class="card-title mb-0">
+        {{ isEditMode ? 'Editar variable de configuración' : 'Nueva variable de configuración' }}
+      </h5>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar"
+        [disabled]="savingVar"
+        (click)="closeModal()"
+      ></button>
+    </div>
+
+    <div class="card-body">
+      <div class="mb-3">
+        <label for="varNameInput" class="form-label">Nombre de la variable</label>
+        <input
+          id="varNameInput"
+          type="text"
+          class="form-control"
+          [(ngModel)]="formVariable"
+          [disabled]="isEditMode"
+          [class.is-invalid]="!!formErrors.variable"
+          placeholder="DOMINIO"
+        />
+        <nx-field-error [error]="formErrors.variable"></nx-field-error>
+      </div>
+
+      <div class="mb-3">
+        <label for="varValueInput" class="form-label">Valor</label>
+        <textarea
+          id="varValueInput"
+          class="form-control"
+          rows="4"
+          [(ngModel)]="formValor"
+          [class.is-invalid]="!!formErrors.valor"
+          [placeholder]="formWasEncrypted ? 'Dejar vacío para conservar el valor cifrado actual' : 'Ingrese el valor de la variable'"
+        ></textarea>
+        <nx-field-error [error]="formErrors.valor"></nx-field-error>
+      </div>
+
+      <div class="d-flex flex-wrap gap-4 mb-3">
+        <div class="form-check">
+          <input
+            id="varEncryptCheck"
+            type="checkbox"
+            class="form-check-input"
+            [(ngModel)]="formEncrypt"
+            [disabled]="formWasEncrypted"
+          />
+          <label for="varEncryptCheck" class="form-check-label">
+            Guardar cifrado
+          </label>
+        </div>
+
+        <div class="form-check">
+          <input
+            id="varActiveCheck"
+            type="checkbox"
+            class="form-check-input"
+            [(ngModel)]="formActivo"
+          />
+          <label for="varActiveCheck" class="form-check-label">
+            Variable activa
+          </label>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="savingVar"
+          (click)="closeModal()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          [disabled]="savingVar"
+          (click)="saveVariable()"
+        >
+          <span *ngIf="savingVar" class="fa fa-spinner fa-spin me-1"></span>
+          Guardar cambios
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -13,6 +13,7 @@ import { AuditoriaMovilComponent } from './auditoria-movil/auditoria-movil.compo
 import { BrandingComponent } from './branding/branding.component';
 import { BrandingInstitucionalComponent } from './branding-institucional/branding-institucional.component';
 import { ProcesosLotesComponent } from './procesos-lotes/procesos-lotes.component';
+import { ConfiguracionSistemaComponent } from './configuracion-sistema/configuracion-sistema.component';
 import { PlantillaActivacionComponent } from './plantilla-activacion/plantilla-activacion.component';
 import { authAndPermissionGuard } from './core/guards/permission.guard';
 import { PERMISSIONS } from './core/constants/permissions.constants';
@@ -231,6 +232,13 @@ export const routes: Routes = [
     path: 'procesos-lotes',
     component: ProcesosLotesComponent,
     canActivate: [authAndPermissionGuard],
+    data: { devOnly: true },
+  },
+  {
+    path: 'configuracion-sistema',
+    component: ConfiguracionSistemaComponent,
+    canActivate: [authAndPermissionGuard],
+    data: { devOnly: true },
   },
   {
     path: 'usuarios',

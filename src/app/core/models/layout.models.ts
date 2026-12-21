@@ -9,6 +9,7 @@ export interface MenuItem {
   disabled?: boolean;
   permission?: string;
   permissions?: string[];
+  devOnly?: boolean;
   children?: MenuItem[];
   expanded?: boolean;
 }

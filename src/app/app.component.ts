@@ -80,6 +80,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     '/auditoria-movil': 'Auditoría móvil',
     '/auditoria': 'Auditoría JCC',
     '/procesos-lotes': 'Gestión de colas y procesos en lote',
+    '/configuracion-sistema': 'Variables de configuración',
     '/usuarios': 'Usuarios',
     '/sin-permisos': 'Acceso restringido'
   };
@@ -282,6 +283,25 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
               permission: PERMISSIONS.AUDITORIA_MOVIL_REG
             }
           ]
+        },
+        {
+          id: 'grupo-desarrollo',
+          label: 'Desarrollo',
+          icon: 'fa fa-wrench',
+          children: [
+            {
+              label: 'Colas y lotes',
+              icon: 'fa fa-tasks',
+              path: '/procesos-lotes',
+              devOnly: true
+            },
+            {
+              label: 'Variables de configuración',
+              icon: 'fa fa-sliders',
+              path: '/configuracion-sistema',
+              devOnly: true
+            }
+          ]
         }
       ]
     }
@@ -295,6 +315,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.permissionsService.effectivePermissions();
       this.permissionsService.user();
       this.permissionsService.modules();
+      this.permissionsService.isDevUser();
 
       this.currentUser = this.permissionsService.buildUserProfile(this.defaultUser);
       this.appGrid = this.permissionsService.buildAppGrid(this.defaultAppGrid);

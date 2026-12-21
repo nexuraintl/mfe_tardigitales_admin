@@ -23,6 +23,14 @@ export const authAndPermissionGuard: CanActivateFn = (route: ActivatedRouteSnaps
         return false;
       }
 
+      const devOnly = route.data?.['devOnly'] === true;
+      if (devOnly && !permissionsService.isDevUser()) {
+        const fallbackRoute = permissionsService.getFirstAllowedRoute();
+        return fallbackRoute
+          ? router.createUrlTree([fallbackRoute])
+          : router.createUrlTree(['/sin-permisos']);
+      }
+
       const requiredPermission = route.data?.['permission'] as PermissionCode | undefined;
       const requiredPermissions = route.data?.['permissions'] as PermissionCode[] | undefined;
       const mode = (route.data?.['permissionMode'] as 'any' | 'all') || 'any';
