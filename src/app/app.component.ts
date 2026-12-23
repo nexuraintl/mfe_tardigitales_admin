@@ -77,6 +77,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     '/plantilla-activacion/contadores': 'Plantilla de activación — Contadores',
     '/plantilla-activacion/sociedades': 'Plantilla de activación — Sociedades',
     '/plantilla-activacion': 'Plantilla de activación',
+    '/auditoria-certificados': 'Auditoría certificados',
     '/auditoria-movil': 'Auditoría móvil',
     '/auditoria': 'Auditoría JCC',
     '/procesos-lotes': 'Gestión de colas y procesos en lote',
@@ -281,6 +282,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
               icon: 'fa fa-mobile',
               path: '/auditoria-movil',
               permission: PERMISSIONS.AUDITORIA_MOVIL_REG
+            },
+            {
+              label: 'Auditoría certificados',
+              icon: 'fa fa-certificate',
+              path: '/auditoria-certificados',
+              permission: PERMISSIONS.AUDITORIA_CERTIFICADOS_REG
             }
           ]
         },
@@ -624,6 +631,19 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             icon: 'fa fa-download',
             btnClass: 'btn btn-outline-secondary',
             action: () => this.activeComponent?.exportarCSV?.()
+          }
+        ]
+        : [];
+    } else if (cleanUrl.includes('auditoria-certificados')) {
+      this.primaryAction = null;
+      this.viewActions = this.permissionsService.hasPermission(PERMISSIONS.AUDITORIA_CERTIFICADOS_REG)
+        ? [
+          {
+            id: 'actualizar-auditoria',
+            label: 'Actualizar',
+            icon: 'fa fa-refresh',
+            btnClass: 'btn btn-outline-secondary',
+            action: () => this.activeComponent?.cargarAuditoria?.()
           }
         ]
         : [];
