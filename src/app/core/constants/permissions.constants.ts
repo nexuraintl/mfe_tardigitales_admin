@@ -82,6 +82,7 @@ export const PERMISSIONS = {
   // 13. Auditoría API
   AUDITORIA_API_REG: 'auditoriaApiReg',
   AUDITORIA_MOVIL_REG: 'auditoriaMovilReg',
+  AUDITORIA_CERTIFICADOS_REG: 'auditoriaCertificadosReg',
 
   // 14. Plantilla de activación
   PLANT_ACT_CONTADORES: 'plantActContadores',
@@ -183,6 +184,7 @@ export const ORDERED_ROUTE_PERMISSIONS: RoutePermissionRule[] = [
   { path: '/plantilla-activacion/sociedades', permission: PERMISSIONS.PLANT_ACT_SOCIEDADES },
   { path: '/auditoria', permission: PERMISSIONS.AUDITORIA_API_REG },
   { path: '/auditoria-movil', permission: PERMISSIONS.AUDITORIA_MOVIL_REG },
+  { path: '/auditoria-certificados', permission: PERMISSIONS.AUDITORIA_CERTIFICADOS_REG },
 ];
 
 /**
