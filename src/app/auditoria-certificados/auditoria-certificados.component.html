@@ -1,0 +1,374 @@
+<!-- Alertas del sistema -->
+<nx-alert [error]="currentError" (onClose)="currentError = null"></nx-alert>
+
+<!-- Tabla de auditoría de certificados -->
+<div class="nx-table-card shadow-sm mb-4">
+  <!-- Cabecera de la tarjeta -->
+  <div class="card-header bg-white py-3 px-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h5 class="card-title fw-bold mb-0 text-dark">
+        Registros de certificados
+      </h5>
+      <small class="text-muted">Peticiones recibidas desde MyJCC y consumos hacia CamerCloud.</small>
+    </div>
+
+    <div class="nx-table-length">
+      <span>Mostrar</span>
+      <select class="nx-table-length-select" [ngModel]="pageSize" (ngModelChange)="cambiarTamanoPagina($event)">
+        <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{ opt }}</option>
+      </select>
+      <span>registros</span>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <form class="p-3 border-bottom bg-white" (ngSubmit)="aplicarFiltros()">
+    <div class="row g-3 align-items-end">
+      <!-- Desde -->
+      <div class="col-sm-6 col-lg-4">
+        <label for="certAuditFrom" class="form-label mb-1">Desde (fecha y hora)</label>
+        <input
+          type="datetime-local"
+          class="form-control form-control-sm"
+          [class.is-invalid]="!!dateRangeError"
+          id="certAuditFrom"
+          name="filterFrom"
+          [(ngModel)]="filterFrom"
+          (ngModelChange)="validarRangoFechas()"
+        >
+        <nx-field-error [error]="dateRangeError"></nx-field-error>
+      </div>
+
+      <!-- Hasta -->
+      <div class="col-sm-6 col-lg-4">
+        <label for="certAuditTo" class="form-label mb-1">Hasta (fecha y hora)</label>
+        <input
+          type="datetime-local"
+          class="form-control form-control-sm"
+          [class.is-invalid]="!!dateRangeError"
+          id="certAuditTo"
+          name="filterTo"
+          [(ngModel)]="filterTo"
+          (ngModelChange)="validarRangoFechas()"
+        >
+      </div>
+
+      <!-- Texto -->
+      <div class="col-sm-12 col-lg-4">
+        <label for="certAuditText" class="form-label mb-1">Certificado, firma, correlación o texto</label>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          id="certAuditText"
+          name="filterText"
+          maxlength="120"
+          placeholder="Buscar por número de certificado, documento, ID..."
+          [(ngModel)]="filterText"
+        >
+      </div>
+
+      <!-- Canal -->
+      <div class="col-sm-6 col-lg-3">
+        <label for="certAuditCanal" class="form-label mb-1">Canal</label>
+        <select
+          class="form-select form-select-sm"
+          id="certAuditCanal"
+          name="filterCanal"
+          [(ngModel)]="filterCanal"
+        >
+          <option value="">Todos los canales</option>
+          <option *ngFor="let c of canalOptions" [value]="c.value">{{ c.label }}</option>
+        </select>
+      </div>
+
+      <!-- Operación -->
+      <div class="col-sm-6 col-lg-4">
+        <label for="certAuditOperacion" class="form-label mb-1">Operación</label>
+        <select
+          class="form-select form-select-sm"
+          id="certAuditOperacion"
+          name="filterOperacion"
+          [(ngModel)]="filterOperacion"
+        >
+          <option value="">Todas las operaciones</option>
+          <option *ngFor="let op of operacionOptions" [value]="op.value">{{ op.label }}</option>
+        </select>
+      </div>
+
+      <!-- Método HTTP -->
+      <div class="col-sm-6 col-lg-2">
+        <label for="certAuditMethod" class="form-label mb-1">Método HTTP</label>
+        <select
+          class="form-select form-select-sm"
+          id="certAuditMethod"
+          name="filterMethod"
+          [(ngModel)]="filterMethod"
+        >
+          <option value="">Todos</option>
+          <option value="POST">POST</option>
+          <option value="GET">GET</option>
+        </select>
+      </div>
+
+      <!-- HTTP -->
+      <div class="col-sm-6 col-lg-3">
+        <label for="certAuditHttp" class="form-label mb-1">HTTP</label>
+        <select
+          class="form-select form-select-sm"
+          id="certAuditHttp"
+          name="filterHttp"
+          [(ngModel)]="filterHttp"
+        >
+          <option value="">Todos</option>
+          <option value="2">2xx · Exitoso</option>
+          <option value="4">4xx · Error del cliente</option>
+          <option value="5">5xx · Error del servidor</option>
+          <option value="0">Sin respuesta</option>
+        </select>
+      </div>
+
+      <!-- Barra de resumen y acciones -->
+      <div class="col-12 d-flex justify-content-between align-items-center pt-2 border-top mt-2 flex-wrap gap-2">
+        <div class="small text-muted">
+          <span *ngIf="hasActiveFilters">
+            <span class="fa fa-filter text-primary me-1"></span>
+            Filtros aplicados. Registros encontrados: <strong>{{ totalRecords }}</strong>
+          </span>
+          <span *ngIf="!hasActiveFilters">
+            Total registros disponibles: <strong>{{ totalRecords }}</strong>
+          </span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            (click)="limpiarFiltros()"
+            [disabled]="!hasActiveFilters && !dateRangeError"
+          >
+            <span class="fa fa-eraser"></span>
+            <span>Limpiar</span>
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
+            [disabled]="loading || !!dateRangeError"
+          >
+            <span class="fa fa-search"></span>
+            <span>Aplicar filtros</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Tabla responsiva -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 w-100">
+      <thead class="table-light">
+        <tr>
+          <th scope="col" class="ps-3 col-id">#</th>
+          <th scope="col" class="nx-sortable" (click)="toggleSortDate()">
+            Fecha y hora
+            <span class="fa nx-sort-icon" [ngClass]="{
+              'fa-sort-asc': sortDirection === 'asc',
+              'fa-sort-desc': sortDirection === 'desc'
+            }"></span>
+          </th>
+          <th scope="col">Canal</th>
+          <th scope="col">Operación / endpoint</th>
+          <th scope="col">N.º certificado</th>
+          <th scope="col">Método</th>
+          <th scope="col">HTTP</th>
+          <th scope="col">Duración</th>
+          <th scope="col" class="text-end pe-3 col-actions">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Cargando -->
+        <tr *ngIf="loading">
+          <td colspan="9" class="text-center py-5 text-muted">
+            <span class="fa fa-spinner fa-spin fa-2x mb-2 d-block text-primary"></span>
+            Cargando registros de auditoría de certificados...
+          </td>
+        </tr>
+
+        <!-- Sin registros -->
+        <tr *ngIf="!loading && logs.length === 0">
+          <td colspan="9" class="text-center py-4 text-muted">
+            <span class="fa fa-info-circle me-1"></span>
+            No se encontraron registros que coincidan con los criterios de búsqueda.
+          </td>
+        </tr>
+
+        <!-- Filas de datos -->
+        <ng-container *ngFor="let log of (loading ? [] : logs)">
+          <tr>
+            <td class="ps-3 text-muted small fw-semibold">
+              {{ log.id }}
+            </td>
+            <td class="text-nowrap">
+              <span class="fa fa-clock-o text-muted me-1 small"></span>
+              <span class="fw-medium text-dark">{{ log.fecha_hora }}</span>
+            </td>
+            <td class="text-nowrap">
+              <span class="badge d-inline-flex align-items-center gap-1" [ngClass]="getCanalBadge(log.canal).cssClass">
+                <span class="fa" [ngClass]="getCanalBadge(log.canal).icon"></span>
+                <span>{{ getCanalBadge(log.canal).label }}</span>
+              </span>
+            </td>
+            <td class="audit-service-cell">
+              <div class="fw-semibold text-dark">{{ getOperacionLabel(log.operacion) }}</div>
+              <code
+                class="audit-endpoint-code text-primary text-break d-inline-block mt-1"
+                [title]="log.endpoint"
+              >
+                {{ log.endpoint }}
+              </code>
+            </td>
+            <td class="text-nowrap">
+              <span *ngIf="log.numero_certificado" class="fw-medium text-dark">{{ log.numero_certificado }}</span>
+              <span *ngIf="!log.numero_certificado" class="text-muted small">—</span>
+            </td>
+            <td>
+              <span
+                class="badge"
+                [ngClass]="{
+                  'bg-primary-subtle text-primary border border-primary-subtle': log.metodo === 'POST',
+                  'bg-success-subtle text-success border border-success-subtle': log.metodo === 'GET',
+                  'bg-secondary-subtle text-secondary border border-secondary-subtle': log.metodo !== 'POST' && log.metodo !== 'GET'
+                }"
+              >
+                {{ log.metodo }}
+              </span>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getHttpBadge(log).cssClass">
+                {{ getHttpBadge(log).label }}
+              </span>
+            </td>
+            <td class="text-muted small text-nowrap">
+              {{ log.duracion_ms !== null ? (log.duracion_ms + ' ms') : 'No disponible' }}
+            </td>
+            <td class="text-end pe-3">
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
+                (click)="toggleExpand(log.id)"
+                [attr.aria-expanded]="isExpanded(log.id)"
+                [title]="isExpanded(log.id) ? 'Ocultar detalles' : 'Ver parámetros y respuesta'"
+              >
+                <span class="fa" [ngClass]="isExpanded(log.id) ? 'fa-chevron-up' : 'fa-eye'"></span>
+                <span>{{ isExpanded(log.id) ? 'Ocultar' : 'Ver' }}</span>
+              </button>
+            </td>
+          </tr>
+
+          <!-- Detalle acordeón JSON -->
+          <tr *ngIf="isExpanded(log.id)" class="audit-detail-row">
+            <td colspan="9" class="audit-detail-cell">
+              <div class="audit-detail-meta mb-3">
+                <div class="audit-meta-item">
+                  <span class="audit-section-label">URL</span>
+                  <code class="audit-url-code">{{ log.url }}</code>
+                </div>
+                <div class="audit-meta-item" *ngIf="log.correlation_id">
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <span class="audit-section-label">ID de correlación</span>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-sm audit-copy-btn"
+                      (click)="filtrarPorCorrelacion(log.correlation_id)"
+                      title="Ver juntas la solicitud de MyJCC y las llamadas a CamerCloud de esta transacción"
+                    >
+                      <span class="fa fa-link"></span>
+                      <span>Ver transacción completa</span>
+                    </button>
+                  </div>
+                  <code class="audit-url-code">{{ log.correlation_id }}</code>
+                </div>
+                <div class="audit-meta-item" *ngIf="log.signature_code">
+                  <span class="audit-section-label">Código de firma (CamerCloud)</span>
+                  <code class="audit-url-code">{{ log.signature_code }}</code>
+                </div>
+              </div>
+
+              <div class="audit-detail-grid">
+                <div class="audit-panel">
+                  <div class="audit-json-header">
+                    <span class="audit-section-label">Parámetros / cuerpo</span>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm audit-copy-btn"
+                      (click)="copiarJson('req-' + log.id, formatRequestPayload(log))"
+                    >
+                      <span class="fa" [ngClass]="copiedKey === 'req-' + log.id ? 'fa-check text-success' : 'fa-copy'"></span>
+                      <span>{{ copiedKey === 'req-' + log.id ? 'Copiado' : 'Copiar JSON' }}</span>
+                    </button>
+                  </div>
+                  <pre class="audit-code">{{ formatRequestPayload(log) }}</pre>
+                </div>
+
+                <div class="audit-panel">
+                  <div class="audit-json-header">
+                    <span class="audit-section-label">Cuerpo de la respuesta</span>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm audit-copy-btn"
+                      (click)="copiarJson('res-' + log.id, formatResponsePayload(log))"
+                    >
+                      <span class="fa" [ngClass]="copiedKey === 'res-' + log.id ? 'fa-check text-success' : 'fa-copy'"></span>
+                      <span>{{ copiedKey === 'res-' + log.id ? 'Copiado' : 'Copiar JSON' }}</span>
+                    </button>
+                  </div>
+                  <pre class="audit-code">{{ formatResponsePayload(log) }}</pre>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pie de tabla estándar del MFE -->
+  <div class="nx-table-footer">
+    <div class="nx-table-info">
+      Mostrando {{ recordRangeStart }} a {{ recordRangeEnd }} de {{ totalRecords }} registros
+      <span class="text-muted ms-2 fst-italic">· Credenciales, tokens y binarios PDF omitidos o enmascarados.</span>
+    </div>
+
+    <ul class="nx-table-pagination" *ngIf="totalPages > 1">
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <button type="button" class="page-link" (click)="cambiarPagina(1)" [disabled]="currentPage === 1" aria-label="Primera página">
+          ««
+        </button>
+      </li>
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <button type="button" class="page-link" (click)="cambiarPagina(currentPage - 1)" [disabled]="currentPage === 1" aria-label="Página anterior">
+          «
+        </button>
+      </li>
+
+      <li
+        class="page-item"
+        *ngFor="let p of pagesArray"
+        [class.active]="p === currentPage"
+      >
+        <button type="button" class="page-link" (click)="cambiarPagina(p)">
+          {{ p }}
+        </button>
+      </li>
+
+      <li class="page-item" [class.disabled]="currentPage === totalPages">
+        <button type="button" class="page-link" (click)="cambiarPagina(currentPage + 1)" [disabled]="currentPage === totalPages" aria-label="Página siguiente">
+          »
+        </button>
+      </li>
+      <li class="page-item" [class.disabled]="currentPage === totalPages">
+        <button type="button" class="page-link" (click)="cambiarPagina(totalPages)" [disabled]="currentPage === totalPages" aria-label="Última página">
+          »»
+        </button>
+      </li>
+    </ul>
+  </div>
+</div>
