@@ -347,7 +347,7 @@ export class TarjetaPdfService {
         <div style="position: relative; z-index: 2; display: grid; grid-template-columns: 58% 1fr; gap: 14px 16px; align-items: start; padding-top: 16px; border-top: 1px solid #f1f5f9;">
           <div>
             <span style="display: block; font-size: 10.5px; color: #475569; margin-bottom: 2px; font-weight: 500;">${labelTitular}</span>
-            <strong style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; font-weight: 700; color: ${colorTexto}; line-height: 1.25; word-break: break-word;">${valorTitular}</strong>
+            <strong style="display: block; font-size: 11px; font-weight: 700; color: ${colorTexto}; line-height: 1.25; overflow-wrap: break-word; word-break: break-word;">${valorTitular}</strong>
           </div>
           <div style="text-align: right;">
             <span style="display: block; font-size: 10.5px; color: #475569; margin-bottom: 2px; font-weight: 500;">${labelDocumento}</span>
@@ -355,7 +355,7 @@ export class TarjetaPdfService {
           </div>
           <div>
             <span style="display: block; font-size: 10.5px; color: #475569; margin-bottom: 2px; font-weight: 500;">${labelExtra}</span>
-            <strong style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; font-weight: 700; color: ${colorTexto}; line-height: 1.25; word-break: break-word;">${valorExtra}</strong>
+            <strong style="display: block; font-size: 11px; font-weight: 700; color: ${colorTexto}; line-height: 1.25; overflow-wrap: break-word; word-break: break-word;">${valorExtra}</strong>
           </div>
           <div style="text-align: right;">
             <span style="display: block; font-size: 10.5px; color: #475569; margin-bottom: 2px; font-weight: 500;">${labelPie2Der}</span>
