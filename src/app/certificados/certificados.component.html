@@ -1,6 +1,11 @@
 <div class="certificados-container d-flex flex-column gap-3">
 
   <!-- Alerta temporal de proceso/descarga (Regla 14) -->
+  <div class="alert alert-info d-flex align-items-center gap-2 mb-0 shadow-sm border-0 py-2 px-3 small"
+    *ngIf="exportandoCSV" role="status">
+    <i class="fa fa-spinner fa-spin"></i>
+    <span>Exportando certificados a CSV...</span>
+  </div>
   <div class="alert alert-success d-flex align-items-center gap-2 mb-0 shadow-sm border-0 py-2 px-3 small"
     *ngIf="mensajeExito" role="alert">
     <i class="fa fa-check-circle"></i>
@@ -64,21 +69,31 @@
       class="card-header bg-white py-3 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
       <div>
         <h5 class="card-title fw-bold mb-1 text-dark fs-6">Resultados de certificados</h5>
-        <small class="text-muted" *ngIf="certificados.length > 0">
-          Se encontraron {{ certificados.length }} certificado{{ certificados.length === 1 ? '' : 's' }}.
+        <small class="text-muted" *ngIf="!isLoading && totalRecords > 0">
+          Se {{ totalRecords === 1 ? 'encontró' : 'encontraron' }} {{ totalRecords }} certificado{{ totalRecords === 1 ? '' : 's' }}.
         </small>
         <small class="text-muted" *ngIf="isLoading">Consultando registros...</small>
-        <small class="text-muted" *ngIf="!isLoading && certificados.length === 0">
+        <small class="text-muted" *ngIf="!isLoading && totalRecords === 0">
           Sin registros encontrados.
         </small>
       </div>
 
-      <!-- Indicador o botón de refresco -->
-      <button type="button" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
-        (click)="limpiarFiltros()" *ngIf="searchQuery || holderType !== 'todos'">
-        <i class="fa fa-undo"></i>
-        <span>Restablecer filtros</span>
-      </button>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2">
+          <label for="certificatesPageSize" class="small text-muted mb-0 text-nowrap">Mostrar</label>
+          <select id="certificatesPageSize" class="form-select form-select-sm w-auto" [ngModel]="pageSize"
+            (ngModelChange)="cambiarTamanoPagina($event)">
+            <option *ngFor="let opt of pageSizeOptions" [ngValue]="opt">{{ opt }}</option>
+          </select>
+        </div>
+
+        <!-- Indicador o botón de refresco -->
+        <button type="button" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
+          (click)="limpiarFiltros()" *ngIf="searchQuery || holderType !== 'todos'">
+          <i class="fa fa-undo"></i>
+          <span>Restablecer filtros</span>
+        </button>
+      </div>
     </div>
 
     <!-- Cuerpo de la tabla -->
@@ -183,13 +198,45 @@
 
     </div>
 
-    <!-- Pie de tabla con totalizadores -->
-    <div
-      class="card-footer bg-white py-2 px-4 border-top d-flex align-items-center justify-content-between text-muted small"
-      *ngIf="certificados.length > 0">
-      <span>{{ certificados.length }} certificado{{ certificados.length === 1 ? '' : 's' }} encontrado{{
-        certificados.length === 1 ? '' : 's' }}</span>
-      <span class="text-secondary">Consulta oficial unificada</span>
+    <!-- Pie de tabla estándar del MFE con paginación real -->
+    <div class="nx-table-footer" *ngIf="!isLoading && totalRecords > 0">
+      <div class="nx-table-info">
+        Mostrando {{ recordRangeStart }} a {{ recordRangeEnd }} de {{ totalRecords }} certificado{{ totalRecords === 1 ? '' : 's' }}
+      </div>
+
+      <ul class="nx-table-pagination" *ngIf="totalPages > 1">
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button type="button" class="page-link" (click)="cambiarPagina(1)" [disabled]="currentPage === 1"
+            aria-label="Primera página">
+            ««
+          </button>
+        </li>
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button type="button" class="page-link" (click)="cambiarPagina(currentPage - 1)"
+            [disabled]="currentPage === 1" aria-label="Página anterior">
+            «
+          </button>
+        </li>
+
+        <li class="page-item" *ngFor="let p of pagesArray" [class.active]="p === currentPage">
+          <button type="button" class="page-link" (click)="cambiarPagina(p)">
+            {{ p }}
+          </button>
+        </li>
+
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <button type="button" class="page-link" (click)="cambiarPagina(currentPage + 1)"
+            [disabled]="currentPage === totalPages" aria-label="Página siguiente">
+            »
+          </button>
+        </li>
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <button type="button" class="page-link" (click)="cambiarPagina(totalPages)"
+            [disabled]="currentPage === totalPages" aria-label="Última página">
+            »»
+          </button>
+        </li>
+      </ul>
     </div>
 
   </div>

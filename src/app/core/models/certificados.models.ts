@@ -38,4 +38,11 @@ export interface CertificadoItem {
 export interface FiltroCertificados {
   search: string;
   holderType: 'todos' | 'contador' | 'sociedad';
+  page?: number;
+  pageSize?: number;
+}
+
+export interface CertificadosPaginatedResponse {
+  total: number;
+  items: CertificadoItem[];
 }
